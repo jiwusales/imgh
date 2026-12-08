@@ -9,316 +9,496 @@
 <link rel="stylesheet" href="./shared.css?v=20261024-2"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261117-remove-original-resolution">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="jiwu-release" content="20261208-remove-milk-tea-workspace">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
-body{font-family:-apple-system,sans-serif;background:#f5f5f5;margin:0;padding:24px;color:#333}
-.box{max-width:1100px;margin:auto;background:#fff;padding:24px;border-radius:18px;box-shadow:0 3px 15px #0001}
-h2{margin:0 0 16px}
-input{width:100%;padding:13px;margin-bottom:15px;border:1px solid #ccc;border-radius:10px;font-size:16px}
-.drop{height:140px;border:2px dashed #bbb;border-radius:15px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:#fafafa;transition:.18s}
-.drop.drag{border-color:#7E88A0;background:#f2f5f7;transform:scale(1.01)}
-.preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;align-items:start}
-.panel{border:1px solid #e5e5e5;border-radius:14px;padding:12px;min-width:0;overflow:hidden}
-.title{font-size:14px;font-weight:700;margin-bottom:10px}
-
-.imgbox{
- width:100%;
- height:350px;
- min-height:350px;
- max-height:350px;
- border:1px solid #eee;
- border-radius:12px;
+.remove-page{
+ --ink:#3e2a21;
+ --muted:#6e5848;
+ --line:#e3d3c1;
+ --paper:#f7f1e8;
+ --surface:#fffcf7;
+ --control:#f2e7da;
+ --accent:#795338;
+ --accent-deep:#5d3c28;
+ --accent-soft:#efdeca;
+ --accent-line:#9c765a;
+ --checker-light:#fbf6ed;
+ --checker-dark:#eee2d3;
+ color:var(--ink);
+ background:var(--paper);
+ margin:0;
+ padding:0!important;
+ font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif;
+}
+.remove-page .tool-header{
+ position:relative;
+ height:auto;
+ min-height:58px;
+ padding:6px clamp(12px,2vw,28px);
+ display:flex;
+ gap:12px;
+ background:var(--surface);
+ border-bottom:1px solid var(--line);
+ box-shadow:none;
+}
+.remove-page .tool-header strong{margin:0;white-space:nowrap}
+.remove-page .tool-header nav{
+ position:static;
+ flex-direction:row;
+ flex-wrap:nowrap;
+ gap:4px;
+}
+.remove-page .tool-header nav a,.remove-page .tool-header #logout{
+ width:auto;
+ height:auto;
+ min-height:44px;
+ padding:0 13px;
+ border-radius:8px;
+ background:transparent;
+ color:var(--muted);
+ font-size:14px;
+}
+.remove-page .tool-header nav a[aria-current]{background:var(--accent-soft);color:var(--accent)}
+.remove-page .tool-header #logout{color:var(--ink);border:1px solid var(--line)}
+.remove-page .desktop-label{display:inline}
+.remove-page .mobile-label{display:none}
+.remove-page :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.remove-page .tool-login,html.tools-restoring body.remove-page::after{background:var(--paper);color:var(--ink)}
+.remove-page .tool-login form,.remove-page .tool-login input{background:var(--surface);color:var(--ink)}
+.remove-page .tool-login input{border-color:var(--accent-line)}
+.remove-page .tool-login button{background:var(--accent);color:var(--surface);border-color:transparent}
+.remove-page .tool-login #reuseAdmin{background:var(--control);color:var(--ink)}
+.remove-page .box{padding:12px clamp(12px,2vw,28px) 16px;margin:0 auto}
+.workspace,.panel,.editor-canvas,.preview-frame{min-width:0}
+.workspace{display:grid;gap:12px}
+.import-bar{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:8px;
+}
+.import-bar button{flex:none}
+#pasteTarget{
  display:flex;
  align-items:center;
- justify-content:center;
- overflow:hidden;
- position:relative;
- background:
- linear-gradient(45deg,#eee 25%,transparent 25%),
- linear-gradient(-45deg,#eee 25%,transparent 25%),
- linear-gradient(45deg,transparent 75%,#eee 75%),
- linear-gradient(-45deg,transparent 75%,#eee 75%);
- background-size:24px 24px;
- background-position:0 0,0 12px,12px -12px,-12px 0;
+ min-width:0;
+ min-height:44px;
+ padding:8px 11px;
+ border:1px dashed var(--accent-line);
+ border-radius:8px;
+ background:var(--surface);
+ font-size:16px;
+ user-select:text;
+ -webkit-user-select:text;
 }
-
-.imgbox.dark-check{background:#4a4a4a;background-image:none}
-.imgbox img{max-width:100%;max-height:100%;object-fit:contain}
-
-#editBox{
+#pasteTarget:empty::before{content:attr(data-placeholder);color:var(--muted);font-size:13px;pointer-events:none}
+.status{
+ flex:1 1 250px;
+ min-width:0;
+ margin:0 0 0 4px;
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.workspace button,.split-results button,.result button{
+ min-height:38px;
+ padding:7px 11px;
+ border:1px solid transparent;
+ border-radius:8px;
+ color:var(--ink);
+ background:var(--control);
+ font-family:inherit;
+ font-size:14px;
+ font-weight:600;
+ line-height:1.25;
+ cursor:pointer;
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+}
+button:disabled{opacity:.52;cursor:not-allowed}
+.workspace button:hover:not(:disabled),.split-results button:hover:not(:disabled),.result button:hover:not(:disabled){filter:brightness(.96)}
+.workspace button:active:not(:disabled){filter:brightness(.9)}
+.workspace button.active{color:var(--accent-deep);background:var(--accent-soft);border-color:var(--accent-line)}
+.workspace button.primary{color:var(--surface);background:var(--accent)}
+.workspace .import-bar button{min-height:44px}
+.workspace .drop{padding-inline:16px}
+.workspace .drop.drag{background:var(--accent-deep);outline:2px dashed var(--accent);outline-offset:2px}
+.preview{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(230px,23vw,340px);
+ grid-template-rows:repeat(2,minmax(0,1fr));
+ grid-template-areas:"editor original" "editor result";
+ min-height:max(620px,calc(100svh - 142px));
+ gap:12px;
+}
+.panel{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ padding:12px;
+ background:var(--surface);
+ border:1px solid var(--line);
+ border-radius:14px;
+ min-height:0;
+}
+#panelEdit{grid-area:editor}
+.editor-panel{display:grid;grid-template-rows:auto minmax(280px,1fr) auto}
+#panelOriginal{grid-area:original}
+#panelResult{grid-area:result}
+.panel-head,.editor-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.title{margin:0;font-size:16px;line-height:1.3;font-weight:700}
+.editor-head .title{font-size:18px}
+.preview-size{font-size:12px;color:var(--muted);white-space:nowrap}
+.preview-frame{
+ flex:1 1 0;
+ min-height:124px;
+ display:grid;
+ place-items:center;
+ container-type:size;
+}
+.imgbox{
+ position:relative;
+ overflow:hidden;
+ border:1px solid var(--line);
+ border-radius:10px;
+ background-color:var(--checker-light);
+ background-image:conic-gradient(var(--checker-dark) 0 25%,transparent 0 50%,var(--checker-dark) 0 75%,transparent 0);
+ background-size:24px 24px;
+}
+.imgbox.dark-check{background:#4a4a4a}
+.preview-frame .imgbox{
+ display:grid;
+ place-items:center;
+ width:min(100cqw,100cqh);
+ aspect-ratio:1;
+}
+.imgbox img{
  display:block;
  width:100%;
- height:350px;
- min-height:350px;
- max-height:350px;
- overflow:scroll;
- scrollbar-gutter:stable;
- touch-action:none;
- cursor:none;
+ height:100%;
+ object-fit:contain;
 }
-/* Explicit scrollbar styling keeps canvas scrollbars visible on macOS. */
-#editBox::-webkit-scrollbar{width:14px;height:14px}
-#editBox::-webkit-scrollbar-track{background:#e4e8ec;border-radius:7px}
-#editBox::-webkit-scrollbar-thumb{background:#7e88a0;border:3px solid #e4e8ec;border-radius:7px;min-height:32px;min-width:32px}
-#editBox::-webkit-scrollbar-thumb:hover{background:#596780}
-#editBox::-webkit-scrollbar-corner{background:#e4e8ec}
+.placeholder{
+ padding:9px 13px;
+ border-radius:8px;
+ color:var(--muted);
+ background:var(--surface);
+ font-size:13px;
+ text-align:center;
+}
+#editBox{
+ width:100%;
+ height:100%;
+ overflow:auto;
+ scrollbar-width:thin;
+ scrollbar-color:var(--accent-line) var(--control);
+ overscroll-behavior:contain;
+}
+#editBox:has(#canvasStage:not([hidden])){touch-action:none}
 #canvasStage{position:relative}
-#canvasStage[hidden]{display:none}
-#editCanvas{position:absolute;display:block;max-width:none;max-height:none;pointer-events:none}
-#editPh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.placeholder{font-size:14px;color:#999;text-align:center}
-#selectionRect{position:fixed;display:none;border:2px dashed #7E88A0;background:#7E88A018;pointer-events:none;z-index:99998}
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px;background:#f7f7f7;border-radius:12px}
-.tools button{padding:9px 14px;font-size:14px}
-.tools input[type=range]{width:130px;margin:0;padding:0}
-.tools input[type=number]{width:65px;margin:0;padding:6px 8px;font-size:14px}
-button{padding:13px;border:0;border-radius:10px;background:#C3D2DE;color:#3f4248;font-size:16px;font-weight:600;cursor:pointer;transition:.15s}
-button:hover:not(:disabled){filter:brightness(.97)}
-button.active{background:#7E88A0;color:#fff}
-button:disabled{opacity:.4;cursor:not-allowed}
-.tool-group{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.output-red.active{background:#c64d60;color:#fff}
-.output-blue.active{background:#3975c6;color:#fff}
-.tool-divider{color:#999;flex-shrink:0}
-.brush-feather-row{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;max-width:100%;overflow-x:auto}
-.brush-feather-row .tool-group{flex-wrap:nowrap;flex-shrink:0}
-.tool-sep{width:1px;height:28px;background:#ddd;margin:0 3px}
-.tool-label{font-size:13px;color:#666;white-space:nowrap}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.status{text-align:center;margin-top:15px;min-height:24px}
-.note{font-size:13px;color:#888;margin-top:8px;line-height:1.6}
-.result{display:none;margin-top:15px}
-.url{padding:12px;background:#f3f3f3;border-radius:10px;word-break:break-all;margin-bottom:8px}
-#brushCursor{position:fixed;display:none;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #111;pointer-events:none;transform:translate(-50%,-50%);z-index:99999}
-.mobile-tabs,.mobile-help,#panBtn{display:none}
-button{touch-action:manipulation}
-@media(max-width:850px){
- body{padding:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
- .box{padding:12px;border-radius:14px}
- h2{font-size:22px;margin-bottom:12px}
- .drop{height:84px}
- .desktop-hint{display:none}
- .mobile-help{display:block;font-size:13px;color:#666;line-height:1.6;margin:8px 0}
- .mobile-tabs{display:flex;gap:6px;margin-top:12px}
- .mobile-tabs button{flex:1;min-height:44px;padding:8px;font-size:14px}
- .preview{display:block;margin-top:8px}
- .preview .panel{display:none;padding:8px}
- .preview .panel.mobile-active{display:block}
- .imgbox,#editBox{height:auto;min-height:0;max-height:none;aspect-ratio:1;width:100%}
- #editBox{scrollbar-gutter:auto}
- .tools{padding:8px;gap:8px;margin-top:10px}
- .tools>.tool-group{width:100%;gap:6px}
- .tools button{min-height:44px;padding:10px;font-size:14px}
- .tools .tool-group button{flex-grow:1}
- .tools input[type=number]{font-size:16px;min-height:44px;width:48px;padding:5px}
- .tools input[type=range]{width:clamp(60px,20vw,110px);height:44px}
- .tool-sep{width:100%;height:1px;margin:0}
- .brush-feather-row{width:100%;gap:8px;overflow:visible;justify-content:space-between}
- .brush-feather-row .tool-group{gap:4px;min-width:0}
- .tool-label{font-size:12px}
- #brushValue{font-size:12px}
- #panBtn{display:inline-block}
- .actions{grid-template-columns:1fr 1fr;gap:8px}
- .actions button{min-height:48px;font-size:14px;padding:10px}
- #resetBtn{grid-column:1/-1}
- .status{font-size:14px;line-height:1.5;margin-top:10px}
- .note{font-size:12px}
- #brushCursor{display:none!important}
+#editCanvas{position:absolute;display:block;pointer-events:none}
+#editPh{
+ position:absolute;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ width:max-content;
+ max-width:90%;
+ pointer-events:none;
 }
-
-@media(min-width:851px){
- .box{padding:20px;container-type:inline-size}
- .workspace{height:auto;max-height:calc(100dvh - 164px);min-height:0;display:flex;flex-direction:column;gap:12px}
- .workspace .drop{height:64px;flex-shrink:0}
- .workspace .desktop-hint br{display:none}
- .workspace .desktop-hint{margin-left:12px;font-size:14px;color:#666}
- .workspace .preview{flex:0 1 auto;height:calc((100cqw - 28px)/3 + 50px);min-height:0;margin:0;align-items:start;container-type:size}
- .workspace .panel{height:auto;display:flex;flex-direction:column;min-height:0;padding:10px}
- .workspace .title{flex-shrink:0;margin-bottom:8px}
- .workspace .imgbox,.workspace #editBox{flex:none;width:min(100%,max(0px,calc(100cqh - 50px)));height:auto;aspect-ratio:1;min-height:0;max-height:none;align-self:center}
- .workspace .tools{flex-shrink:0;margin:0;padding:10px;gap:8px}
- .workspace .tools button{padding:8px 11px}
- .workspace .actions{flex-shrink:0;margin:0}
- .workspace .actions button{padding:12px}
+.tools,.advanced-panel{display:grid;gap:8px}
+.tool-group{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ flex-wrap:wrap;
+ min-width:0;
 }
-.paste-tools{display:flex;gap:8px;align-items:center;flex-shrink:0;flex-wrap:wrap}
-@media(max-width:850px){.paste-tools{margin-top:12px}}
-#pasteImageBtn{min-height:44px}
-#pasteTarget{flex:1;min-width:160px;min-height:44px;padding:12px;border:1px dashed #aaa;border-radius:10px;font-size:16px;user-select:text;-webkit-user-select:text}
-#pasteTarget:empty:before{content:attr(data-placeholder);color:#777;pointer-events:none}
-
-.split-results{margin-top:16px}.split-results[hidden]{display:none}
+.view-tools{justify-content:flex-end}
+#zoomOutBtn,#zoomInBtn{min-width:38px}
+#zoomResetBtn{min-width:53px}
+.tool-primary{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brush-tools{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.tool-label{color:var(--muted);font-size:13px;white-space:nowrap}
+#brushValue{min-width:3ch;font-size:13px;font-variant-numeric:tabular-nums}
+.tools input{accent-color:var(--accent)}
+.tools input[type=range]{width:clamp(68px,13vw,160px);margin:0}
+.tools input[type=number]{
+ width:56px;
+ min-height:38px;
+ margin:0;
+ padding:5px 7px;
+ border:1px solid var(--line);
+ border-radius:8px;
+ color:var(--ink);
+ font:inherit;
+ font-variant-numeric:tabular-nums;
+}
+.advanced-panel{border-top:1px solid var(--line);padding-top:8px}
+.output-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.output-tools button{padding-inline:4px}
+.output-tools .output-red.active{color:#8c283b;background:#fde5ea;border-color:#e5acb7}
+.output-tools .output-blue.active{color:#164d91;background:#e4efff;border-color:#a9c6ef}
+.panel > button{width:100%}
+#selectionRect{position:fixed;display:none;border:2px dashed var(--accent);background:#79533822;pointer-events:none;z-index:99}
+#brushCursor{position:fixed;display:none;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #111;pointer-events:none;transform:translate(-50%,-50%);z-index:99}
+.mobile-tabs{display:none}
+.split-results,.result{
+ margin-top:14px;
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:var(--surface);
+ padding:12px;
+}
+.result{display:none}
+.url{padding:10px;margin-bottom:8px;border-radius:8px;background:var(--control);overflow-wrap:anywhere}
 .split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.split-card{border:1px solid #ddd;border-radius:12px;padding:10px;min-width:0}
+.split-card{border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
 .split-card img{display:block;width:100%;aspect-ratio:1;background:#4a4a4a;border-radius:8px}
 .split-card .split-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.split-card button,.split-card a{font-size:14px;padding:9px;border-radius:8px}
-.split-card a{background:#eee;color:#333;text-decoration:none}
-.split-card input{width:18px;margin:8px 4px 8px 0}
-.split-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.split-heading h3{margin:0}.split-heading span{font-size:13px;color:#666}
-@media(max-width:500px){.split-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.split-card a{
+ display:inline-flex;
+ align-items:center;
+ min-height:38px;
+ padding:7px 9px;
+ border-radius:8px;
+ background:var(--control);
+ color:var(--ink);
+ text-decoration:none;
+ font-size:14px;
+}
+.split-card input{width:18px;margin:6px 4px 8px 0}
+.split-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.split-heading h3{margin:0 auto 0 0;font-size:16px}
+@media(max-width:960px){
+ .remove-page .tool-header{
+  min-height:54px;
+  padding:max(4px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));
+  gap:5px;
+ }
+ .remove-page .tool-header strong{font-size:14px}
+ .remove-page .tool-header nav{margin:0 0 0 auto;gap:2px}
+ .remove-page .tool-header nav a,.remove-page .tool-header #logout{padding:0 7px;min-width:42px;font-size:13px}
+ .remove-page .tool-header .desktop-label{display:none}
+ .remove-page .tool-header .mobile-label{display:inline}
+ .remove-page .box{
+  padding:8px max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ }
+ .workspace{gap:8px}
+ .import-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:5px}
+ .import-bar button{padding-inline:8px}
+ #pasteTarget{justify-content:center;padding-inline:4px;text-align:center}
+ #pasteTarget:empty::before{font-size:12px}
+ .status{grid-column:1/-1;min-height:18px;margin:0 3px}
+ .mobile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .mobile-tabs button{background:var(--control)}
+ .workspace button,.split-results button,.result button,.split-card a{min-height:44px}
+ .preview{display:block;min-height:0}
+ .preview .panel{display:none;padding:8px;gap:8px}
+ .preview .panel.mobile-active{display:flex}
+ #panelEdit.mobile-active{display:grid;grid-template-rows:auto auto auto}
+ .editor-head .title{display:none}
+ .view-tools{width:100%;justify-content:flex-start;flex-wrap:nowrap;gap:4px}
+ .view-tools button{flex:1 1 0;padding-inline:4px;white-space:nowrap}
+ #panBtn,#bgCheckBtn{flex:1.55 0 auto;padding-inline:6px}
+ .editor-canvas{height:max(220px,calc(100svh - 378px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+ .preview-frame{flex:auto;min-height:0;height:min(65svh,calc(100vw - 34px));max-height:540px}
+ .tool-primary{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:5px}
+ .tool-primary button{padding-inline:5px}
+ .brush-tools{gap:5px}
+ .tools input[type=range]{width:clamp(65px,23vw,140px);height:36px}
+ .tools input[type=number]{min-height:44px;font-size:16px}
+ .split-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+}
+@media(max-width:365px){
+ .import-bar button{font-size:13px;padding-inline:6px}
+ #pasteTarget:empty::before{font-size:11px}
+ #zoomOutBtn,#zoomInBtn{min-width:34px}
+ #zoomResetBtn{min-width:46px}
+}
+@media(max-width:960px) and (max-height:500px) and (orientation:landscape){
+ .remove-page .box{padding-top:6px}
+ .workspace{grid-template-columns:minmax(265px,1.25fr) minmax(0,1fr);align-items:start;row-gap:4px}
+ .preview{grid-column:1/-1}
+ #panelEdit.mobile-active{
+  padding:6px;
+  gap:6px;
+  grid-template-columns:minmax(0,1fr) clamp(205px,34vw,250px);
+  grid-template-rows:auto 1fr;
+  grid-template-areas:"canvas view" "canvas tools";
+ }
+ .editor-head{grid-area:view}
+ .editor-canvas{grid-area:canvas;height:auto;min-height:max(230px,calc(100svh - 165px))}
+ .tools{grid-area:tools;align-content:start;gap:6px}
+ .view-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .view-tools button{grid-column:span 2}
+ #panBtn{grid-column:1/4;grid-row:1}
+ #bgCheckBtn{grid-column:4/7;grid-row:1}
+ .tool-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .brush-tools{flex-wrap:wrap}
+ .tools input[type=range]{width:clamp(60px,8vw,76px)}
+ .preview-frame{height:clamp(132px,calc(100svh - 258px),260px)}
+}
+@media(hover:none),(pointer:coarse){
+ #brushCursor{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important}
+}
 </style>
 </head>
 
-<body>
-<header class="tool-header"><strong>JIWU 圖片工具</strong><nav aria-label="圖片工具"><a href="./index.html" aria-label="圖片上傳"><span class="desktop-label">圖片<br>上傳</span><span class="mobile-label">上傳</span></a><a href="./remove.html" aria-label="圖片去背"><span class="desktop-label">圖片<br>去背</span><span class="mobile-label">去背</span></a><a href="./history.html" aria-label="圖片記錄"><span class="desktop-label">圖片<br>記錄</span><span class="mobile-label">記錄</span></a></nav><button type="button" id="logout">登出</button></header>
+<body class="remove-page">
+<header class="tool-header">
+ <strong>JIWU 圖片工具</strong>
+ <nav aria-label="圖片工具">
+  <a href="./index.html" aria-label="圖片上傳"><span class="desktop-label">圖片上傳</span><span class="mobile-label">上傳</span></a>
+  <a href="./remove.html" aria-label="圖片去背"><span class="desktop-label">圖片去背</span><span class="mobile-label">去背</span></a>
+  <a href="./history.html" aria-label="圖片記錄"><span class="desktop-label">圖片記錄</span><span class="mobile-label">記錄</span></a>
+ </nav>
+ <button type="button" id="logout">登出</button>
+</header>
 <section class="tool-login" id="toolLogin"><form id="toolLoginForm"><h1>JIWU 圖片工具</h1><p>請使用後台密碼登入</p><input id="toolPassword" type="password" autocomplete="current-password" placeholder="後台密碼" required><button>登入</button><button type="button" id="reuseAdmin">沿用這台裝置的後台登入</button><p id="toolLoginError" role="alert"></p></form></section>
 
 <div id="brushCursor"></div>
 <div id="selectionRect"></div>
 
-<div class="box">
+<main class="box">
+ <div class="workspace">
+  <div class="import-bar">
+   <button id="drop" class="drop primary" type="button" title="也可將圖片拖到這裡">選擇圖片</button>
+   <button id="pasteImageBtn" type="button">貼上圖片</button>
+   <div id="pasteTarget" contenteditable="true" role="textbox" aria-label="長按貼上圖片" data-placeholder="長按貼上" spellcheck="false"></div>
+   <button id="resetBtn" type="button" disabled>清除圖片</button>
+   <input id="file" type="file" accept="image/*" hidden>
+   <p class="status" id="status" role="status"></p>
+  </div>
 
-<div class="workspace">
+  <div class="mobile-tabs" role="tablist" aria-label="圖片預覽">
+   <button id="tabOriginal" type="button" role="tab" aria-selected="false" aria-controls="panelOriginal" tabindex="-1">① 原圖</button>
+   <button id="tabEdit" type="button" class="active" role="tab" aria-selected="true" aria-controls="panelEdit">② 修補</button>
+   <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" tabindex="-1">③ 成品</button>
+  </div>
 
-<div class="drop" id="drop">
- <div id="hint">點這裡選擇圖片<span class="desktop-hint"><br><br>或按 ⌘V 貼上／拖入圖片</span></div>
-</div>
+  <div class="preview">
+   <section class="panel editor-panel mobile-active" id="panelEdit" aria-labelledby="editTitle">
+    <header class="editor-head">
+     <h1 class="title" id="editTitle">② 去背修補</h1>
+     <div class="tool-group view-tools" role="group" aria-label="畫布顯示">
+      <button id="panBtn" type="button" aria-pressed="false" disabled>移動畫布</button>
+      <button id="zoomOutBtn" type="button" aria-label="縮小畫布" disabled>−</button>
+      <button id="zoomResetBtn" type="button" aria-label="還原畫布縮放" disabled>100%</button>
+      <button id="zoomInBtn" type="button" aria-label="放大畫布" disabled>＋</button>
+      <button id="bgCheckBtn" type="button" aria-pressed="false" disabled>深灰底</button>
+     </div>
+    </header>
+    <div class="editor-canvas">
+     <div class="imgbox" id="editBox">
+      <div id="canvasStage" hidden>
+       <canvas id="editCanvas"></canvas>
+       <canvas id="maskOverlay" style="position:absolute;pointer-events:none"></canvas>
+      </div>
+      <div class="placeholder" id="editPh">選擇或貼上圖片開始</div>
+     </div>
+    </div>
+    <div class="tools" aria-label="圖片修補工具">
+     <div class="tool-primary">
+      <button id="autoCutBtn" class="primary" type="button" disabled>自動去背</button>
+      <button id="eraseBtn" class="active" type="button" aria-pressed="true" disabled>擦除</button>
+      <button id="restoreBtn" type="button" aria-pressed="false" disabled>補回</button>
+      <button id="undoBtn" type="button" disabled>復原</button>
+     </div>
+     <div class="brush-tools">
+      <div class="tool-group" id="brushControls">
+       <label for="brushSize" class="tool-label">筆刷大小</label>
+       <input id="brushSize" type="range" min="5" max="160" value="60">
+       <output id="brushValue" for="brushSize" aria-live="off">60</output>
+      </div>
+      <button id="advancedBtn" type="button" aria-expanded="false" aria-controls="advancedTools">更多工具</button>
+     </div>
+     <div class="advanced-panel" id="advancedTools" hidden>
+      <div class="tool-group" role="group" aria-label="修補方式">
+       <button id="shapeCircleBtn" class="active" type="button" aria-pressed="true" disabled>筆刷</button>
+       <button id="shapeBoxBtn" type="button" aria-pressed="false" disabled>框選修補</button>
+       <button id="shapeWandBtn" type="button" aria-pressed="false" disabled>魔術棒</button>
+       <button id="shapeMoveBtn" type="button" aria-pressed="false" disabled>框選移動</button>
+       <button id="shapeBrushMoveBtn" type="button" aria-pressed="false" disabled>筆刷選取移動</button>
+       <button id="clearSelectionBtn" type="button" disabled>取消選取</button>
+      </div>
+      <div class="tool-group">
+       <label for="featherPx" class="tool-label">邊緣羽化</label>
+       <input id="featherPx" type="number" min="0" max="20" step="1" value="0">
+       <span class="tool-label">px</span>
+      </div>
+      <div class="tool-group" id="wandControls" style="display:none">
+       <label for="wandTolerance" class="tool-label">魔術棒容差</label>
+       <input id="wandTolerance" type="range" min="0" max="120" value="20">
+       <input id="wandToleranceNum" type="number" min="0" max="120" value="20" aria-label="魔術棒容差數值">
+      </div>
+      <div class="tool-group">
+       <button id="resetCutBtn" type="button" disabled>重設修補</button>
+       <button id="splitBtn" type="button" disabled>拆成單張</button>
+      </div>
+     </div>
+    </div>
+   </section>
 
-<div class="paste-tools">
- <button type="button" id="pasteImageBtn">貼上圖片</button>
- <div id="pasteTarget" contenteditable="true" role="textbox" aria-label="長按貼上圖片" data-placeholder="或長按這裡 → 貼上" spellcheck="false"></div>
-</div>
-<input id="file" type="file" accept="image/*" hidden>
+   <section class="panel" id="panelOriginal" aria-labelledby="originalTitle">
+    <header class="panel-head"><h2 class="title" id="originalTitle">① 原圖</h2></header>
+    <div class="preview-frame">
+     <div class="imgbox">
+      <img id="originalImg" alt="原圖預覽" hidden>
+      <div class="placeholder" id="originalPh">尚未載入圖片</div>
+     </div>
+    </div>
+    <button id="uploadOriginalBtn" type="button" disabled>上傳原圖</button>
+   </section>
 
-<div class="mobile-tabs" role="tablist" aria-label="圖片預覽">
- <button id="tabOriginal" role="tab" aria-selected="false" aria-controls="panelOriginal">原圖</button>
- <button id="tabEdit" class="active" role="tab" aria-selected="true" aria-controls="panelEdit">修補／移動</button>
- <button id="tabResult" role="tab" aria-selected="false" aria-controls="panelResult">成品</button>
-</div>
-<div class="preview">
-
- <div class="panel" id="panelOriginal">
-  <div class="title">① 原圖</div>
-  <div class="imgbox">
-   <img id="originalImg" hidden>
-   <div class="placeholder" id="originalPh">尚未載入圖片</div>
+   <section class="panel" id="panelResult" aria-labelledby="resultTitle">
+    <header class="panel-head">
+     <h2 class="title" id="resultTitle">③ 成品</h2>
+     <span class="preview-size">600 × 600</span>
+    </header>
+    <div class="preview-frame">
+     <div class="imgbox" id="resultBox">
+      <img id="resultImg" alt="成品預覽" hidden>
+      <div class="placeholder" id="resultPh">尚未產生成品</div>
+     </div>
+    </div>
+    <div class="output-tools" role="group" aria-label="成品大小與位置">
+     <button id="outputRedBtn" class="output-red active" type="button" aria-pressed="true" title="長邊 520px，對齊底部紅線 40px">紅</button>
+     <button id="outputBlueBtn" class="output-blue" type="button" aria-pressed="false" title="長邊 560px，對齊底部藍線 20px">藍</button>
+     <button id="outputSmallBtn" type="button" aria-pressed="false" title="長邊 400px，水平置中、底部留 40px">小</button>
+     <button id="outputCenterBtn" type="button" aria-pressed="false" title="置中／回到對應底線">置中</button>
+    </div>
+    <button id="uploadCutBtn" class="primary" type="button" disabled>上傳去背圖</button>
+   </section>
   </div>
  </div>
 
- <div class="panel mobile-active" id="panelEdit">
-  <div class="title">② 去背修補 · 保留原圖</div>
-  <div class="imgbox" id="editBox">
-   <div id="canvasStage" hidden>
-    <canvas id="editCanvas"></canvas>
-    <canvas id="maskOverlay" style="position:absolute;pointer-events:none"></canvas>
-   </div>
-   <div class="placeholder" id="editPh">尚未去背</div>
-  </div>
+ <section id="splitResults" class="split-results" hidden aria-label="拆分圖片">
+  <div class="split-heading"><h3 id="splitTitle">拆分結果</h3><button id="uploadAllSplitBtn" type="button">全部上傳</button><button id="mergeSplitBtn" type="button">合併勾選圖片</button></div>
+  <div id="splitGrid" class="split-grid"></div>
+ </section>
+
+ <div class="result" id="result">
+  <div class="url" id="url"></div>
+  <button id="copyBtn" type="button">複製圖片網址</button>
  </div>
-
- <div class="panel" id="panelResult">
-  <div class="title">③ 最終 600×600</div>
-  <div class="imgbox" id="resultBox">
-   <img id="resultImg" hidden>
-   <div class="placeholder" id="resultPh">尚未產生成品</div>
-  </div>
- </div>
-
-</div>
-
-<div class="tools">
-
- <div class="tool-group">
-  <button id="restoreBtn" disabled>➕</button>
-  <button id="eraseBtn" class="active" disabled>➖</button>
- </div>
-
- <div class="tool-sep"></div>
-
- <div class="tool-group">
-  <button id="shapeCircleBtn" class="active" disabled>筆刷</button>
-  <button id="shapeBoxBtn" disabled>選取</button>
-  <button id="shapeWandBtn" disabled>🪄 魔術棒</button>
-  <span class="tool-divider" aria-hidden="true">｜</span>
-  <button id="shapeMoveBtn" disabled>框選移動</button>
-  <button id="shapeBrushMoveBtn" disabled>筆刷選取移動</button>
-  <button id="clearSelectionBtn" disabled>取消選取</button>
-  <span class="tool-divider" aria-hidden="true">｜</span>
-  <button id="outputRedBtn" class="output-red active" aria-pressed="true" title="長邊 520px，對齊底部紅線 40px">紅</button>
-  <button id="outputBlueBtn" class="output-blue" aria-pressed="false" title="長邊 560px，對齊底部藍線 20px">藍</button>
-  <button id="outputSmallBtn" aria-pressed="false" title="長邊 400px，水平置中、底部留 40px（參考圖二）">小</button>
-  <button id="outputCenterBtn" aria-pressed="false" title="置中／回到對應底線">中</button>
- </div>
-
- <div class="tool-sep"></div>
-
- <div class="brush-feather-row">
- <div class="tool-group" id="brushControls">
-  <span class="tool-label">筆刷大小</span>
-  <input id="brushSize" type="range" min="5" max="160" value="60">
-  <span id="brushValue">60</span>
- </div>
-
- <div class="tool-group">
-  <span class="tool-label">邊緣羽化</span>
-  <input id="featherPx" type="number" min="0" max="20" step="1" value="0">
-  <span class="tool-label">px</span>
- </div>
- </div>
-
- <div class="tool-group" id="wandControls" style="display:none">
-  <span class="tool-label">魔術棒容差</span>
-  <input id="wandTolerance" type="range" min="0" max="120" value="20">
-  <input id="wandToleranceNum" type="number" min="0" max="120" value="20">
- </div>
-
- <div class="tool-sep"></div>
-
- <div class="tool-group">
-  <button id="panBtn" disabled>移動畫布</button>
-  <button id="zoomOutBtn" disabled>－</button>
-  <button id="zoomResetBtn" disabled>100%</button>
-  <button id="zoomInBtn" disabled>＋</button>
-  <button id="bgCheckBtn" disabled>深灰底</button>
- </div>
-
- <div class="tool-sep"></div>
-
- <div class="tool-group">
-  <button id="undoBtn" disabled>↩ 復原</button>
-  <button id="resetCutBtn" disabled>重設</button>
-  <button id="autoCutBtn" disabled>自動</button>
-  <button id="splitBtn" disabled>拆成單張</button>
- </div>
-
-
-</div>
-
-<div class="actions">
- <button id="uploadCutBtn" disabled>上傳去背圖</button>
- <button id="uploadOriginalBtn" disabled>上傳原圖</button>
- <button id="resetBtn" disabled>重選圖片</button>
-</div>
-
-</div><!-- workspace -->
-<div class="status" id="status" aria-live="polite"></div>
-<section id="splitResults" class="split-results" hidden aria-label="拆分圖片">
- <div class="split-heading"><h3 id="splitTitle">拆分結果</h3><span id="splitSettings"></span><button id="uploadAllSplitBtn">全部上傳</button><button id="mergeSplitBtn">合併勾選圖片</button></div>
- <p class="note">每張沿用上方紅／藍／小／中的設定。若吊環或配件被拆開，可勾選後合併；相連的商品請先在中間畫布擦開，再按拆成單張。</p>
- <div id="splitGrid" class="split-grid"></div>
-</section>
-
-<div class="note">
-貼上、選檔或拖入圖片後不會自動去背；按「自動」才會對目前編輯圖片去背。<br>
-➕ 補回原圖　／　➖ 擦除背景<br>
-邊緣羽化預設 0px，套用於筆刷／框選修補與選取移動；設為 0 可使用硬邊。<br>
-筆刷選取移動：塗出藍色選取範圍，再拖曳藍色範圍移動；可調整筆刷大小，按「取消選取」重新選取。<br>
-框選移動：拖出方框選取商品，再從框內拖曳移動；點框外可重新框選。Esc 取消選取／本次拖曳。<br>
-要排成 3／2／2，可直接把第二列的商品分批移到第三列。<br>
-深灰底只供檢查去背，不會加進輸出圖片。<br>
-去背、修補與拆圖保留原圖像素，最後才縮放一次並輸出無損 PNG。成品固定 600×600；「紅」：長邊 520px、對齊底部紅線（40px）；「藍」：長邊 560px、對齊底部藍線（20px）；「小」：長邊 400px、水平置中、底部留 40px；「中」切換置中。預設紅。
-</div>
-
-<div class="result" id="result">
- <div class="url" id="url"></div>
- <button id="copyBtn">複製圖片網址</button>
-</div>
-
-</div>
+</main>
 
 <script type="module">
 
@@ -418,6 +598,12 @@ $('uploadCutBtn').onclick=()=>upload(finalDataUrl);
 $('uploadOriginalBtn').onclick=()=>upload(originalDataUrl);
 $('resetBtn').onclick=resetAll;
 $('copyBtn').onclick=copyUrl;
+$('advancedBtn').onclick=()=>{
+ const tools=$('advancedTools');
+ tools.hidden=!tools.hidden;
+ $('advancedBtn').setAttribute('aria-expanded',String(!tools.hidden));
+ $('advancedBtn').textContent=tools.hidden?'更多工具':'收合工具';
+};
 $('outputRedBtn').onclick=()=>setOutputColor('red');
 $('outputBlueBtn').onclick=()=>setOutputColor('blue');
 $('outputSmallBtn').onclick=()=>setOutputColor('small');
@@ -435,23 +621,42 @@ function refreshOutputButtons(){
 }
 
 /* 手機預覽與畫布平移 */
-for(const name of ['Original','Edit','Result']){
- $('tab'+name).onclick=()=>{
-  if(drawing)return;
-  hideSelection();
-  for(const n of ['Original','Edit','Result']){
-   $('panel'+n).classList.toggle('mobile-active',n===name);
-   $('tab'+n).classList.toggle('active',n===name);
-   $('tab'+n).setAttribute('aria-selected',String(n===name));
-  }
-  if(name==='Edit'&&originalWork)requestAnimationFrame(()=>applyZoom(false));
- };
+const previews=['Original','Edit','Result'];
+function selectPreview(name){
+ if(drawing)return;
+ hideSelection();
+ for(const preview of previews){
+  const selected=preview===name;
+  const tab=$('tab'+preview);
+  $('panel'+preview).classList.toggle('mobile-active',selected);
+  tab.classList.toggle('active',selected);
+  tab.setAttribute('aria-selected',String(selected));
+  tab.tabIndex=selected?0:-1;
+ }
 }
+previews.forEach((name,index)=>{
+ const tab=$('tab'+name);
+ tab.onclick=()=>selectPreview(name);
+ tab.onkeydown=e=>{
+  if(drawing)return;
+  const next={ArrowLeft:(index+2)%3,ArrowRight:(index+1)%3,Home:0,End:2}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();
+  selectPreview(previews[next]);
+  $('tab'+previews[next]).focus();
+ };
+});
 $('panBtn').onclick=()=>{
- cancelMove();panning=!panning;
- $('panBtn').classList.toggle('active',panning);
- editBox.style.cursor=panning?'grab':shapeMode==='circle'?'none':'crosshair';
+ cancelMove();
+ setPanning(!panning);
 };
+function setPanning(active){
+ panning=active;panStart=null;
+ $('panBtn').classList.toggle('active',panning);
+ $('panBtn').setAttribute('aria-pressed',String(panning));
+ editBox.style.cursor=panning?'grab':originalWork&&shapeMode==='circle'?'none':originalWork?'crosshair':'';
+ $('brushCursor').style.display=!panning&&shapeMode==='circle'&&pointerInside?'block':'none';
+}
 /* 放大縮小 */
 $('zoomOutBtn').onclick=()=>setZoom(zoomLevel-.25);
 $('zoomInBtn').onclick=()=>setZoom(zoomLevel+.25);
@@ -495,6 +700,7 @@ function applyZoom(center=false){
 $('bgCheckBtn').onclick=()=>{
  bgDark=!bgDark;
  $('bgCheckBtn').classList.toggle('active',bgDark);
+ $('bgCheckBtn').setAttribute('aria-pressed',String(bgDark));
  editBox.classList.toggle('dark-check',bgDark);
  $('resultBox').classList.toggle('dark-check',bgDark);
 };
@@ -553,7 +759,6 @@ async function handleFile(f,target=null){
  $('uploadCutBtn').textContent=target?'覆蓋原圖（去背結果）':'上傳去背圖';
  $('uploadOriginalBtn').hidden=!!target;
  const version=loadVersion;
- $('hint').hidden=true;
  $('resetBtn').disabled=false;
  $('status').textContent='正在載入圖片…';
  $('editPh').textContent='載入中…';
@@ -571,7 +776,7 @@ async function handleFile(f,target=null){
   ['restoreBtn','eraseBtn','shapeCircleBtn','shapeBoxBtn','shapeWandBtn','shapeMoveBtn','shapeBrushMoveBtn','clearSelectionBtn','resetCutBtn','autoCutBtn',
    'panBtn','zoomOutBtn','zoomResetBtn','zoomInBtn','bgCheckBtn'].forEach(id=>$(id).disabled=false);
   applyZoom(true);updateFinal();
-  $('status').textContent=target?'已載入「'+target.name+'」，按「自動」去背並修整後，按「覆蓋原圖」儲存。':'✅ 已載入圖片，可直接編輯；按「自動」才會去背';
+  $('status').textContent=target?'已載入「'+target.name+'」':'已載入圖片';
  }catch(e){
   if(version!==loadVersion)return;
   console.error(e);
@@ -586,7 +791,7 @@ async function autoCut(){
  const version=loadVersion;
  const input=cloneCanvas(canvas);
  autoBusy=true;
- const controls=[...document.querySelectorAll('.tools button,.tools input,#uploadCutBtn')];
+ const controls=[...document.querySelectorAll('.tools button,.tools input,.view-tools button,.output-tools button,#uploadCutBtn')];
  const states=controls.map(el=>el.disabled);
  controls.forEach(el=>el.disabled=true);
  editBox.style.pointerEvents='none';
@@ -603,7 +808,7 @@ async function autoCut(){
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(cut,0,0);
   resetBaseline=cloneCanvas(canvas);baselineIsCut=true;
   updateFinal();
-  $('status').textContent='✅ 自動去背完成，可繼續修補或移動商品';
+  $('status').textContent='✅ 自動去背完成';
  }catch(e){
   if(version===loadVersion)$('status').textContent='❌ 去背失敗：'+e.message;
  }finally{
@@ -642,6 +847,7 @@ function setupEditor(){
 
  stage.hidden=false;
  $('editPh').style.display='none';
+ setPanning(false);
  history=[];
  zoomLevel=1;
  $('undoBtn').disabled=true;
@@ -649,31 +855,31 @@ function setupEditor(){
 
 /* 模式 */
 function setMode(m){
+ if(panning||shapeMode==='move'||shapeMode==='brushMove')setShapeMode('circle');
  mode=m;
  $('restoreBtn').classList.toggle('active',m==='restore');
  $('eraseBtn').classList.toggle('active',m==='erase');
+ $('restoreBtn').setAttribute('aria-pressed',String(m==='restore'));
+ $('eraseBtn').setAttribute('aria-pressed',String(m==='erase'));
 }
 
 function setShapeMode(s){
- panning=false;panStart=null;$('panBtn').classList.remove('active');
  cancelMove();
  shapeMode=s;
- $('shapeMoveBtn').classList.toggle('active',s==='move');
- $('shapeBrushMoveBtn').classList.toggle('active',s==='brushMove');
- $('shapeCircleBtn').classList.toggle('active',s==='circle');
- $('shapeBoxBtn').classList.toggle('active',s==='box');
- $('shapeWandBtn').classList.toggle('active',s==='wand');
+ setPanning(false);
+ for(const [id,shape] of [['shapeMoveBtn','move'],['shapeBrushMoveBtn','brushMove'],['shapeCircleBtn','circle'],['shapeBoxBtn','box'],['shapeWandBtn','wand']]){
+  $(id).classList.toggle('active',s===shape);
+  $(id).setAttribute('aria-pressed',String(s===shape));
+ }
  $('brushControls').style.display=(s==='circle'||s==='brushMove')?'flex':'none';
  $('wandControls').style.display=s==='wand'?'flex':'none';
- editBox.style.cursor=s==='circle'?'none':'crosshair';
- $('brushCursor').style.display=s==='circle'&&pointerInside?'block':'none';
  hideSelection();
 }
 
 /* 滑鼠 */
 editBox.addEventListener('pointerenter',e=>{
  pointerInside=true;
- if(shapeMode==='circle'){moveCursor(e);$('brushCursor').style.display='block'}
+ if(originalWork&&!panning&&shapeMode==='circle'){moveCursor(e);$('brushCursor').style.display='block'}
 });
 
 editBox.addEventListener('pointerleave',()=>{
@@ -682,7 +888,9 @@ editBox.addEventListener('pointerleave',()=>{
 });
 
 editBox.addEventListener('pointerdown',e=>{
- if(!originalWork||autoBusy||splitUploading)return;
+ if(!originalWork||autoBusy||splitUploading||!e.isPrimary||e.button!==0)return;
+ const rect=canvas.getBoundingClientRect();
+ if(!panning&&(e.clientX<rect.left||e.clientX>=rect.right||e.clientY<rect.top||e.clientY>=rect.bottom))return;
  e.preventDefault();
  if(panning){panStart={x:e.clientX,y:e.clientY,left:editBox.scrollLeft,top:editBox.scrollTop};editBox.setPointerCapture?.(e.pointerId);return}
  clearTimeout(finalTimer);
@@ -714,7 +922,7 @@ editBox.addEventListener('pointerdown',e=>{
 
 editBox.addEventListener('pointermove',e=>{
  if(panStart){e.preventDefault();editBox.scrollLeft=panStart.left+panStart.x-e.clientX;editBox.scrollTop=panStart.top+panStart.y-e.clientY;return}
- if(shapeMode==='circle')moveCursor(e);
+ if(!panning&&shapeMode==='circle')moveCursor(e);
  if(!drawing)return;
  if(shapeMode==='move'||shapeMode==='brushMove'){updateMove(e);return}
 
@@ -1190,7 +1398,6 @@ function renderSplitPieces(){
  const allUploaded=splitPieces.every(p=>splitUploadUrl(p));
  $('uploadAllSplitBtn').disabled=splitUploading||allUploaded;
  $('uploadAllSplitBtn').textContent=allUploaded?'全部已上傳':'全部上傳';
- $('splitSettings').textContent='600×600 · 長邊 '+(outputColor==='small'?400:outputColor==='blue'?560:520)+'px · '+(outputCentered?'置中':outputColor==='small'?'底部留 40px':outputColor==='blue'?'底部留 20px':'底部留 40px');
  splitPieces.forEach((piece,i)=>{
   const data=make600Image(piece.source),card=document.createElement('div');card.className='split-card';
   const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=i;check.setAttribute('aria-label','勾選第 '+(i+1)+' 張');
@@ -1315,6 +1522,7 @@ async function upload(dataUrl){
   }
   $('url').textContent=r.url;
   $('result').style.display='block';
+  $('result').scrollIntoView({block:'nearest'});
 
   try{
    await navigator.clipboard.writeText(r.url);
@@ -1335,7 +1543,6 @@ function resetAll(){
  replaceTarget=null;
  $('uploadCutBtn').textContent='上傳去背圖';
  $('uploadOriginalBtn').hidden=false;
- panning=false;panStart=null;$('panBtn').classList.remove('active');
  loadVersion++;autoBusy=false;resetBaseline=null;baselineIsCut=false;
  editBox.style.pointerEvents="";
  document.querySelectorAll(".tools input").forEach(el=>el.disabled=false);
@@ -1346,13 +1553,14 @@ function resetAll(){
  originalSource=removedSource=originalWork=null;
  history=[];
  drawing=pointerInside=false;
+ setPanning(false);
+ selectPreview('Edit');
  lastPoint=startPoint=currentPoint=startClient=currentClient=null;
  zoomLevel=1;
 
  hideSelection();
 
  $('file').value='';
- $('hint').hidden=false;
  $('drop').classList.remove('drag');
  $('originalImg').hidden=true;
  $('resultImg').hidden=true;
@@ -1363,7 +1571,7 @@ function resetAll(){
  $('resultPh').style.display='block';
 
  $('originalPh').textContent='尚未載入圖片';
- $('editPh').textContent='尚未去背';
+ $('editPh').textContent='選擇或貼上圖片開始';
  $('resultPh').textContent='尚未產生成品';
 
  [
@@ -1403,7 +1611,11 @@ function loadImage(src){
  });
 }
 
-window.addEventListener('resize',()=>originalWork&&applyZoom(false));
+new ResizeObserver(()=>{
+ requestAnimationFrame(()=>{
+  if(originalWork)applyZoom(false);
+ });
+}).observe(editBox);
 
 </script>
 </body>
