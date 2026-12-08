@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./shared.css?v=20261024-2"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261208-remove-jiwu-colors">
+<meta name="jiwu-release" content="20261208-remove-press-only-colors">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
@@ -18,10 +18,8 @@
  --muted:#5d4a3a;
  --line:#d4d0c9;
  --surface:#fff;
- --control:#e7d4c0;
  --accent:#dac7b7;
  --accent-ink:#5d4a3a;
- --accent-soft:#f9f6f0;
  color:var(--ink);
  background:#f4f5f9;
  margin:0;
@@ -51,19 +49,20 @@
  height:auto;
  min-height:44px;
  padding:0 13px;
+ border:1px solid transparent;
  border-radius:8px;
  background:transparent;
  color:var(--muted);
  font-size:14px;
 }
-.remove-page .tool-header nav a[aria-current]{background:var(--accent);color:var(--accent-ink)}
+.remove-page .tool-header nav a[aria-current]{color:var(--accent-ink);border-color:var(--accent-ink)}
 .remove-page .tool-header #logout{color:var(--ink);border:1px solid var(--line)}
 .remove-page .desktop-label{display:inline}
 .remove-page .mobile-label{display:none}
 .remove-page :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 .remove-page .tool-login input{border-color:var(--accent-ink)}
-.remove-page .tool-login button{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.remove-page .tool-login #reuseAdmin{background:var(--control);color:var(--ink)}
+.remove-page .tool-login button{background:transparent;color:var(--accent-ink);border-color:var(--accent-ink)}
+.remove-page .tool-login #reuseAdmin{color:var(--ink);border-color:var(--line)}
 .remove-page .box{padding:12px clamp(12px,2vw,28px) 16px;margin:0 auto}
 .workspace,.panel,.editor-canvas,.preview-frame{min-width:0}
 .workspace{display:grid;gap:12px}
@@ -100,10 +99,10 @@
 .workspace button,.split-results button,.result button{
  min-height:38px;
  padding:7px 11px;
- border:1px solid transparent;
+ border:1px solid var(--line);
  border-radius:8px;
  color:var(--ink);
- background:var(--control);
+ background:transparent;
  font-family:inherit;
  font-size:14px;
  font-weight:600;
@@ -113,13 +112,20 @@
  -webkit-tap-highlight-color:transparent;
 }
 button:disabled{opacity:.52;cursor:not-allowed}
-.workspace button:hover:not(:disabled),.split-results button:hover:not(:disabled),.result button:hover:not(:disabled){filter:brightness(.96)}
-.workspace button:active:not(:disabled){filter:brightness(.9)}
-.workspace button.active{color:var(--accent-ink);background:var(--accent);border-color:var(--accent-ink)}
-.workspace button.primary{color:var(--accent-ink);background:var(--accent)}
+.workspace button.active,.workspace button.primary{color:var(--accent-ink);border-color:var(--accent-ink)}
+.remove-page .touch-pressed:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+@media(hover:hover) and (pointer:fine){
+ .remove-page .tool-header nav a:active,
+ .remove-page .tool-header #logout:active,
+ .remove-page .tool-login button:active:not(:disabled),
+ .workspace button:active:not(:disabled),
+ .split-results button:active:not(:disabled),
+ .split-card a:active,
+ .result button:active:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+}
 .workspace .import-bar button{min-height:44px}
 .workspace .drop{padding-inline:16px}
-.workspace .drop.drag{background:var(--control);outline:2px dashed var(--accent-ink);outline-offset:2px}
+.workspace .drop.drag{outline:2px dashed var(--accent-ink);outline-offset:2px}
 .preview{
  display:grid;
  grid-template-columns:minmax(0,1fr) clamp(230px,23vw,340px);
@@ -193,7 +199,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  height:100%;
  overflow:auto;
  scrollbar-width:thin;
- scrollbar-color:var(--accent-ink) var(--accent-soft);
+ scrollbar-color:var(--accent-ink) #edf0f6;
  overscroll-behavior:contain;
 }
 #editBox:has(#canvasStage:not([hidden])){touch-action:none}
@@ -244,8 +250,6 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .advanced-panel{border-top:1px solid var(--line);padding-top:8px}
 .output-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .output-tools button{padding-inline:4px}
-.output-tools .output-red.active{color:#8c283b;background:#fde5ea;border-color:#e5acb7}
-.output-tools .output-blue.active{color:#164d91;background:#e4efff;border-color:#a9c6ef}
 .panel > button{width:100%}
 #selectionRect{position:fixed;display:none;border:2px dashed var(--accent-ink);background:#5d4a3a22;pointer-events:none;z-index:99}
 #brushCursor{position:fixed;display:none;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #111;pointer-events:none;transform:translate(-50%,-50%);z-index:99}
@@ -258,7 +262,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  padding:12px;
 }
 .result{display:none}
-.url{padding:10px;margin-bottom:8px;border-radius:8px;background:var(--control);overflow-wrap:anywhere}
+.url{padding:10px;margin-bottom:8px;border-radius:8px;background:#f0f1f7;overflow-wrap:anywhere}
 .split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .split-card{border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
 .split-card img{display:block;width:100%;aspect-ratio:1;background:#4a4a4a;border-radius:8px}
@@ -268,8 +272,9 @@ button:disabled{opacity:.52;cursor:not-allowed}
  align-items:center;
  min-height:38px;
  padding:7px 9px;
+ border:1px solid var(--line);
  border-radius:8px;
- background:var(--control);
+ background:transparent;
  color:var(--ink);
  text-decoration:none;
  font-size:14px;
@@ -298,7 +303,6 @@ button:disabled{opacity:.52;cursor:not-allowed}
  #pasteTarget:empty::before{font-size:12px}
  .status{grid-column:1/-1;min-height:18px;margin:0 3px}
  .mobile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .mobile-tabs button{background:var(--accent-soft)}
  .workspace button,.split-results button,.result button,.split-card a{min-height:44px}
  .preview{display:block;min-height:0}
  .preview .panel{display:none;padding:8px;gap:8px}
@@ -473,8 +477,8 @@ button:disabled{opacity:.52;cursor:not-allowed}
      </div>
     </div>
     <div class="output-tools" role="group" aria-label="成品大小與位置">
-     <button id="outputRedBtn" class="output-red active" type="button" aria-pressed="true" title="長邊 520px，對齊底部紅線 40px">紅</button>
-     <button id="outputBlueBtn" class="output-blue" type="button" aria-pressed="false" title="長邊 560px，對齊底部藍線 20px">藍</button>
+     <button id="outputRedBtn" class="active" type="button" aria-pressed="true" title="長邊 520px，對齊底部紅線 40px">紅</button>
+     <button id="outputBlueBtn" type="button" aria-pressed="false" title="長邊 560px，對齊底部藍線 20px">藍</button>
      <button id="outputSmallBtn" type="button" aria-pressed="false" title="長邊 400px，水平置中、底部留 40px">小</button>
      <button id="outputCenterBtn" type="button" aria-pressed="false" title="置中／回到對應底線">置中</button>
     </div>
@@ -493,6 +497,25 @@ button:disabled{opacity:.52;cursor:not-allowed}
   <button id="copyBtn" type="button">複製圖片網址</button>
  </div>
 </main>
+
+<script>
+{
+ const pressTargets='button:not(:disabled),.tool-header a,.split-card a';
+ let pressedControl=null;
+ document.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch'||!event.isPrimary)return;
+  pressedControl=event.target.closest?.(pressTargets);
+  pressedControl?.classList.add('touch-pressed');
+ },{passive:true});
+ function clearTouchPress(event){
+  if(event.pointerType!=='touch'||!event.isPrimary)return;
+  pressedControl?.classList.remove('touch-pressed');
+  pressedControl=null;
+ }
+ document.addEventListener('pointerup',clearTouchPress,true);
+ document.addEventListener('pointercancel',clearTouchPress,true);
+}
+</script>
 
 <script type="module">
 
