@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./shared.css?v=20261024-2"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261208-remove-gray-button-labels">
+<meta name="jiwu-release" content="20261208-remove-visible-tools">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
@@ -219,7 +219,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  max-width:90%;
  pointer-events:none;
 }
-.tools,.advanced-panel{display:grid;gap:8px}
+.tools{display:grid;gap:6px}
 .tool-group{
  display:flex;
  align-items:center;
@@ -230,13 +230,13 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .view-tools{justify-content:flex-end}
 #zoomOutBtn,#zoomInBtn{min-width:38px}
 #zoomResetBtn{min-width:53px}
-.tool-primary{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.brush-tools{
+.tool-primary,.mode-tools,.tool-settings{
  display:flex;
+ flex-wrap:wrap;
  align-items:center;
- justify-content:space-between;
- gap:8px;
+ gap:6px;
 }
+.tool-settings{column-gap:16px}
 .tool-label{color:var(--muted);font-size:13px;white-space:nowrap}
 #brushValue{min-width:3ch;font-size:13px;font-variant-numeric:tabular-nums}
 .tools input{accent-color:var(--accent-ink)}
@@ -252,7 +252,6 @@ button:disabled{opacity:.52;cursor:not-allowed}
  font:inherit;
  font-variant-numeric:tabular-nums;
 }
-.advanced-panel{border-top:1px solid var(--line);padding-top:8px}
 .output-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .output-tools button{padding-inline:4px}
 .panel > button{width:100%}
@@ -317,17 +316,21 @@ button:disabled{opacity:.52;cursor:not-allowed}
  .view-tools{width:100%;justify-content:flex-start;flex-wrap:nowrap;gap:4px}
  .view-tools button{flex:1 1 0;padding-inline:4px;white-space:nowrap}
  #panBtn,#bgCheckBtn{flex:1.55 0 auto;padding-inline:6px}
- .editor-canvas{height:max(220px,calc(100svh - 378px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+ .editor-canvas{height:max(220px,calc(100svh - 550px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
  .preview-frame{flex:auto;min-height:0;height:min(65svh,calc(100vw - 34px));max-height:540px}
- .tool-primary{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:5px}
- .tool-primary button{padding-inline:5px}
- .brush-tools{gap:5px}
- .tools input[type=range]{width:clamp(65px,23vw,140px);height:36px}
+ .tool-primary,.mode-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .tool-primary button,.mode-tools button{padding-inline:4px}
+ .tool-settings{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #brushControls,#featherControls{flex-wrap:nowrap}
+ #wandControls{grid-column:1/-1}
+ .tools input[type=range]{width:clamp(60px,18vw,120px);height:36px}
  .tools input[type=number]{min-height:44px;font-size:16px}
+ #featherPx{width:45px;padding-inline:4px}
  .split-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
 }
 @media(max-width:365px){
  .import-bar button{font-size:13px;padding-inline:6px}
+ .mode-tools button{font-size:13px}
  #pasteTarget:empty::before{font-size:11px}
  #zoomOutBtn,#zoomInBtn{min-width:34px}
  #zoomResetBtn{min-width:46px}
@@ -340,18 +343,19 @@ button:disabled{opacity:.52;cursor:not-allowed}
   padding:6px;
   gap:6px;
   grid-template-columns:minmax(0,1fr) clamp(205px,34vw,250px);
-  grid-template-rows:auto 1fr;
-  grid-template-areas:"canvas view" "canvas tools";
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  grid-template-areas:"canvas view" "canvas primary" "modes modes" "settings settings";
  }
  .editor-head{grid-area:view}
  .editor-canvas{grid-area:canvas;height:auto;min-height:max(230px,calc(100svh - 165px))}
- .tools{grid-area:tools;align-content:start;gap:6px}
+ .tools{display:contents}
  .view-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
  .view-tools button{grid-column:span 2}
  #panBtn{grid-column:1/4;grid-row:1}
  #bgCheckBtn{grid-column:4/7;grid-row:1}
- .tool-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
- .brush-tools{flex-wrap:wrap}
+ .tool-primary{grid-area:primary;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ .mode-tools{grid-area:modes;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .tool-settings{grid-area:settings;display:flex}
  .tools input[type=range]{width:clamp(60px,8vw,76px)}
  .preview-frame{height:clamp(132px,calc(100svh - 258px),260px)}
 }
@@ -417,43 +421,38 @@ button:disabled{opacity:.52;cursor:not-allowed}
       <div class="placeholder" id="editPh">選擇或貼上圖片開始</div>
      </div>
     </div>
-    <div class="tools" aria-label="圖片修補工具">
-     <div class="tool-primary">
+    <div class="tools">
+     <div class="tool-primary" role="group" aria-label="修補與拆圖">
       <button id="autoCutBtn" class="primary" type="button" disabled>自動去背</button>
       <button id="eraseBtn" class="active" type="button" aria-pressed="true" disabled>擦除</button>
       <button id="restoreBtn" type="button" aria-pressed="false" disabled>補回</button>
       <button id="undoBtn" type="button" disabled>復原</button>
+      <button id="resetCutBtn" type="button" disabled>重設修補</button>
+      <button id="splitBtn" type="button" disabled>拆成單張</button>
      </div>
-     <div class="brush-tools">
+     <div class="mode-tools" role="group" aria-label="修補方式">
+      <button id="shapeCircleBtn" class="active" type="button" aria-pressed="true" disabled>筆刷</button>
+      <button id="shapeBoxBtn" type="button" aria-pressed="false" disabled>框選修補</button>
+      <button id="shapeWandBtn" type="button" aria-pressed="false" disabled>魔術棒</button>
+      <button id="shapeMoveBtn" type="button" aria-pressed="false" disabled>框選移動</button>
+      <button id="shapeBrushMoveBtn" type="button" aria-pressed="false" disabled>筆刷選取移動</button>
+      <button id="clearSelectionBtn" type="button" disabled>取消選取</button>
+     </div>
+     <div class="tool-settings" role="group" aria-label="修補參數">
       <div class="tool-group" id="brushControls">
        <label for="brushSize" class="tool-label">筆刷大小</label>
        <input id="brushSize" type="range" min="5" max="160" value="60">
        <output id="brushValue" for="brushSize" aria-live="off">60</output>
       </div>
-      <button id="advancedBtn" type="button" aria-expanded="false" aria-controls="advancedTools">更多工具</button>
-     </div>
-     <div class="advanced-panel" id="advancedTools" hidden>
-      <div class="tool-group" role="group" aria-label="修補方式">
-       <button id="shapeCircleBtn" class="active" type="button" aria-pressed="true" disabled>筆刷</button>
-       <button id="shapeBoxBtn" type="button" aria-pressed="false" disabled>框選修補</button>
-       <button id="shapeWandBtn" type="button" aria-pressed="false" disabled>魔術棒</button>
-       <button id="shapeMoveBtn" type="button" aria-pressed="false" disabled>框選移動</button>
-       <button id="shapeBrushMoveBtn" type="button" aria-pressed="false" disabled>筆刷選取移動</button>
-       <button id="clearSelectionBtn" type="button" disabled>取消選取</button>
-      </div>
-      <div class="tool-group">
+      <div class="tool-group" id="featherControls">
        <label for="featherPx" class="tool-label">邊緣羽化</label>
        <input id="featherPx" type="number" min="0" max="20" step="1" value="0">
        <span class="tool-label">px</span>
       </div>
-      <div class="tool-group" id="wandControls" style="display:none">
+      <div class="tool-group" id="wandControls">
        <label for="wandTolerance" class="tool-label">魔術棒容差</label>
        <input id="wandTolerance" type="range" min="0" max="120" value="20">
        <input id="wandToleranceNum" type="number" min="0" max="120" value="20" aria-label="魔術棒容差數值">
-      </div>
-      <div class="tool-group">
-       <button id="resetCutBtn" type="button" disabled>重設修補</button>
-       <button id="splitBtn" type="button" disabled>拆成單張</button>
       </div>
      </div>
     </div>
@@ -620,12 +619,6 @@ $('uploadCutBtn').onclick=()=>upload(finalDataUrl);
 $('uploadOriginalBtn').onclick=()=>upload(originalDataUrl);
 $('resetBtn').onclick=resetAll;
 $('copyBtn').onclick=copyUrl;
-$('advancedBtn').onclick=()=>{
- const tools=$('advancedTools');
- tools.hidden=!tools.hidden;
- $('advancedBtn').setAttribute('aria-expanded',String(!tools.hidden));
- $('advancedBtn').textContent=tools.hidden?'更多工具':'收合工具';
-};
 $('outputRedBtn').onclick=()=>setOutputColor('red');
 $('outputBlueBtn').onclick=()=>setOutputColor('blue');
 $('outputSmallBtn').onclick=()=>setOutputColor('small');
@@ -893,8 +886,6 @@ function setShapeMode(s){
   $(id).classList.toggle('active',s===shape);
   $(id).setAttribute('aria-pressed',String(s===shape));
  }
- $('brushControls').style.display=(s==='circle'||s==='brushMove')?'flex':'none';
- $('wandControls').style.display=s==='wand'?'flex':'none';
  hideSelection();
 }
 
