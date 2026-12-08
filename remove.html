@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./shared.css?v=20261024-2"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261208-remove-live-split-preview">
+<meta name="jiwu-release" content="20261208-remove-equal-side-previews">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
@@ -20,6 +20,7 @@
  --surface:#fff;
  --accent:#dac7b7;
  --accent-ink:#5d4a3a;
+ --button-height:38px;
  --card-shadow:0 5px 16px #29201a14,0 2px 5px #29201a08;
  color:var(--ink);
  background:var(--surface);
@@ -104,7 +105,7 @@
  overflow-wrap:anywhere;
 }
 .workspace button,.split-results button,.result button{
- min-height:38px;
+ min-height:var(--button-height);
  padding:7px 11px;
  border:1px solid transparent;
  border-radius:8px;
@@ -142,9 +143,10 @@ button:disabled{opacity:.52;cursor:not-allowed}
  gap:12px;
 }
 .panel{
+ --panel-gap:10px;
  display:flex;
  flex-direction:column;
- gap:10px;
+ gap:var(--panel-gap);
  padding:12px;
  background:var(--surface);
  border-radius:10px;
@@ -265,7 +267,10 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .slider-control input{width:100%;min-width:0;height:38px;margin:0;accent-color:var(--accent-ink)}
 .output-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .output-tools button{padding-inline:4px}
-.panel > button{width:100%}
+.preview-actions{display:grid;gap:var(--panel-gap);align-content:end}
+@media(min-width:961px){
+ .preview-actions{min-height:calc(2 * var(--button-height) + var(--panel-gap))}
+}
 #selectionRect{position:fixed;display:none;border:2px dashed var(--accent-ink);background:#5d4a3a22;pointer-events:none;z-index:99}
 #brushCursor{position:fixed;display:none;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #111;pointer-events:none;transform:translate(-50%,-50%);z-index:99}
 .mobile-tabs{display:none}
@@ -321,8 +326,9 @@ button:disabled{opacity:.52;cursor:not-allowed}
  .mobile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  .workspace button,.split-results button,.result button,.split-card a{min-height:44px}
  .preview{display:block;min-height:0}
- .preview .panel{display:none;padding:6px;gap:4px}
+ .preview .panel{--panel-gap:4px;display:none;padding:6px}
  .preview .panel.mobile-active{display:flex}
+ #panelOriginal .preview-actions:has(#uploadOriginalBtn[hidden]){display:none}
  #panelEdit.mobile-active{display:grid;grid-template-rows:auto auto auto}
  .editor-heading,.workspace #canvasPickBtn{display:none}
  #editPrompt{display:inline}
@@ -469,7 +475,9 @@ button:disabled{opacity:.52;cursor:not-allowed}
       <div class="placeholder" id="originalPh">尚未載入圖片</div>
      </div>
     </div>
-    <button id="uploadOriginalBtn" type="button" disabled>上傳原圖</button>
+    <div class="preview-actions">
+     <button id="uploadOriginalBtn" type="button" disabled>上傳原圖</button>
+    </div>
    </section>
 
    <section class="panel" id="panelResult" aria-labelledby="resultTitle">
@@ -483,13 +491,15 @@ button:disabled{opacity:.52;cursor:not-allowed}
       <div class="placeholder" id="resultPh">尚未產生成品</div>
      </div>
     </div>
-    <div class="output-tools" role="group" aria-label="成品大小與位置">
-     <button id="outputRedBtn" class="active" type="button" aria-pressed="true" title="長邊 520px，對齊底部紅線 40px">紅</button>
-     <button id="outputBlueBtn" type="button" aria-pressed="false" title="長邊 560px，對齊底部藍線 20px">藍</button>
-     <button id="outputSmallBtn" type="button" aria-pressed="false" title="長邊 400px，水平置中、底部留 40px">小</button>
-     <button id="outputCenterBtn" type="button" aria-pressed="false" title="置中／回到對應底線">置中</button>
+    <div class="preview-actions">
+     <div class="output-tools" role="group" aria-label="成品大小與位置">
+      <button id="outputRedBtn" class="active" type="button" aria-pressed="true" title="長邊 520px，對齊底部紅線 40px">紅</button>
+      <button id="outputBlueBtn" type="button" aria-pressed="false" title="長邊 560px，對齊底部藍線 20px">藍</button>
+      <button id="outputSmallBtn" type="button" aria-pressed="false" title="長邊 400px，水平置中、底部留 40px">小</button>
+      <button id="outputCenterBtn" type="button" aria-pressed="false" title="置中／回到對應底線">置中</button>
+     </div>
+     <button id="uploadCutBtn" class="primary" type="button" disabled>上傳去背圖</button>
     </div>
-    <button id="uploadCutBtn" class="primary" type="button" disabled>上傳去背圖</button>
    </section>
   </div>
  </div>
