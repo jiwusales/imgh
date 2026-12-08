@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./shared.css?v=20261208-create-1"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261209-remove-fit-viewport">
+<meta name="jiwu-release" content="20261209-remove-toolbar-state">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
@@ -236,10 +236,13 @@ button:disabled{opacity:.52;cursor:not-allowed}
 #editPrompt{display:none}
 #canvasPickBtn[hidden]+#editPrompt{display:inline}
 .tools{
+ --button-ink:#b7b7b7;
  display:grid;
  grid-template-columns:minmax(0,1fr) minmax(0,5fr) minmax(0,3fr);
  gap:1px 0;
 }
+.workspace .tools button:not(.active){color:var(--button-ink)}
+.workspace .tools #resetCutBtn{color:#b8827d}
 .tool-group{
  display:flex;
  align-items:center;
@@ -1718,7 +1721,7 @@ async function uploadSplitPieces(pieces){
   for(let n=0;n<pending.length;n++){
    const item=pending[n],button=splitGrid.querySelector(`[data-index="${item.index}"] .split-upload`);
    $('uploadAllSplitBtn').textContent='上傳中 '+(n+1)+'／'+pending.length;
-   splitStatus.textContent='正在上傳 '+(n+1)+'／'+pending.length+'（第 '+(item.index+1)+' 張）';
+   splitStatus.textContent='正在上傳 '+(n+1)+'／'+pending.length;
    if(button)button.textContent='上傳中…';
    try{
     const result=await window.jiwuTools.request('/upload',{dataUrl:item.data});
