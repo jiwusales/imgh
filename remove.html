@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./shared.css?v=20261024-2"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261208-remove-visible-tools">
+<meta name="jiwu-release" content="20261208-remove-live-split-preview">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
@@ -17,12 +17,12 @@
  --ink:#333;
  --muted:#5d4a3a;
  --button-ink:#6f6f6f;
- --line:#d4d0c9;
  --surface:#fff;
  --accent:#dac7b7;
  --accent-ink:#5d4a3a;
+ --card-shadow:0 5px 16px #29201a14,0 2px 5px #29201a08;
  color:var(--ink);
- background:#f4f5f9;
+ background:var(--surface);
  margin:0;
  padding:0!important;
  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif;
@@ -33,14 +33,15 @@
  min-height:58px;
  padding:6px clamp(12px,2vw,28px);
  display:flex;
+ justify-content:flex-start;
  gap:12px;
  background:var(--surface);
- border-bottom:1px solid var(--line);
- box-shadow:none;
+ box-shadow:0 1px 7px #29201a0a;
 }
 .remove-page .tool-header strong{margin:0;white-space:nowrap}
 .remove-page .tool-header nav{
  position:static;
+ margin:0;
  flex-direction:row;
  flex-wrap:nowrap;
  gap:4px;
@@ -56,6 +57,7 @@
  color:var(--button-ink);
  font-size:14px;
 }
+.remove-page .tool-header #logout{margin-left:auto}
 .remove-page .desktop-label{display:inline}
 .remove-page .mobile-label{display:none}
 .remove-page :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
@@ -73,12 +75,12 @@
 .workspace,.panel,.editor-canvas,.preview-frame{min-width:0}
 .workspace{display:grid;gap:12px}
 .import-bar{
- display:flex;
- flex-wrap:wrap;
+ display:none;
  align-items:center;
- gap:8px;
+ background:var(--surface);
+ border-radius:10px;
+ box-shadow:var(--card-shadow);
 }
-.import-bar button{flex:none}
 #pasteTarget{
  display:flex;
  align-items:center;
@@ -136,7 +138,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  grid-template-columns:minmax(0,1fr) clamp(230px,23vw,340px);
  grid-template-rows:repeat(2,minmax(0,1fr));
  grid-template-areas:"editor original" "editor result";
- min-height:max(620px,calc(100svh - 142px));
+ min-height:max(620px,calc(100svh - 86px));
  gap:12px;
 }
 .panel{
@@ -145,8 +147,8 @@ button:disabled{opacity:.52;cursor:not-allowed}
  gap:10px;
  padding:12px;
  background:var(--surface);
- border:1px solid var(--line);
- border-radius:14px;
+ border-radius:10px;
+ box-shadow:var(--card-shadow);
  min-height:0;
 }
 #panelEdit{grid-area:editor}
@@ -161,6 +163,9 @@ button:disabled{opacity:.52;cursor:not-allowed}
 }
 .title{margin:0;font-size:16px;line-height:1.3;font-weight:700}
 .editor-head .title{font-size:18px}
+.editor-heading{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+.editor-heading .status{flex:1 1 0;min-width:6ch;margin:0}
+.editor-heading .status:empty{display:none}
 .preview-size{font-size:12px;color:var(--muted);white-space:nowrap}
 .preview-frame{
  flex:1 1 0;
@@ -172,11 +177,10 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .imgbox{
  position:relative;
  overflow:hidden;
- border:1px solid var(--line);
  border-radius:10px;
- background-color:#f9faff;
- background-image:conic-gradient(#e7eaf4 0 25%,transparent 0 50%,#e7eaf4 0 75%,transparent 0);
- background-size:24px 24px;
+ background-color:#f8f9ff;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges' fill='%23e4e7f2'%3E%3Crect x='6' width='6' height='6'/%3E%3Crect y='6' width='6' height='6'/%3E%3C/svg%3E");
+ background-size:12px 12px;
 }
 .imgbox.dark-check{background:#4a4a4a}
 .preview-frame .imgbox{
@@ -208,6 +212,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  overscroll-behavior:contain;
 }
 #editBox:has(#canvasStage:not([hidden])){touch-action:none}
+#editBox.drag{background-color:#ede3d7}
 #canvasStage{position:relative}
 #editCanvas{position:absolute;display:block;pointer-events:none}
 #editPh{
@@ -219,7 +224,14 @@ button:disabled{opacity:.52;cursor:not-allowed}
  max-width:90%;
  pointer-events:none;
 }
-.tools{display:grid;gap:6px}
+#canvasPickBtn{pointer-events:auto}
+#editPrompt{display:none}
+#canvasPickBtn[hidden]+#editPrompt{display:inline}
+.tools{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,5fr) minmax(0,3fr);
+ gap:1px 0;
+}
 .tool-group{
  display:flex;
  align-items:center;
@@ -230,28 +242,27 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .view-tools{justify-content:flex-end}
 #zoomOutBtn,#zoomInBtn{min-width:38px}
 #zoomResetBtn{min-width:53px}
-.tool-primary,.mode-tools,.tool-settings{
- display:flex;
- flex-wrap:wrap;
+.tool-auto,.tool-actions,.mode-tools,.tool-settings{display:grid;min-width:0}
+.tool-actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mode-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+.workspace .tool-actions button{font-size:20px;line-height:1}
+.tool-settings{
+ grid-column:1/-1;
+ grid-auto-flow:column;
+ grid-auto-columns:minmax(0,1fr);
+ gap:clamp(10px,2vw,24px);
  align-items:center;
- gap:6px;
 }
-.tool-settings{column-gap:16px}
+.slider-control{
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) 3ch;
+ align-items:center;
+ gap:5px;
+ min-width:0;
+}
 .tool-label{color:var(--muted);font-size:13px;white-space:nowrap}
-#brushValue{min-width:3ch;font-size:13px;font-variant-numeric:tabular-nums}
-.tools input{accent-color:var(--accent-ink)}
-.tools input[type=range]{width:clamp(68px,13vw,160px);margin:0}
-.tools input[type=number]{
- width:56px;
- min-height:38px;
- margin:0;
- padding:5px 7px;
- border:1px solid var(--line);
- border-radius:8px;
- color:var(--ink);
- font:inherit;
- font-variant-numeric:tabular-nums;
-}
+.slider-control output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.slider-control input{width:100%;min-width:0;height:38px;margin:0;accent-color:var(--accent-ink)}
 .output-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .output-tools button{padding-inline:4px}
 .panel > button{width:100%}
@@ -260,15 +271,15 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .mobile-tabs{display:none}
 .split-results,.result{
  margin-top:14px;
- border:1px solid var(--line);
- border-radius:14px;
+ border-radius:10px;
+ box-shadow:var(--card-shadow);
  background:var(--surface);
  padding:12px;
 }
 .result{display:none}
 .url{padding:10px;margin-bottom:8px;border-radius:8px;background:#f0f1f7;overflow-wrap:anywhere}
 .split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.split-card{border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
+.split-card{border-radius:10px;box-shadow:var(--card-shadow);padding:9px;min-width:0}
 .split-card img{display:block;width:100%;aspect-ratio:1;background:#4a4a4a;border-radius:8px}
 .split-card .split-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .split-card a{
@@ -286,6 +297,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .split-card input{width:18px;margin:6px 4px 8px 0}
 .split-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .split-heading h3{margin:0 auto 0 0;font-size:16px}
+.split-empty{margin:8px 0;color:var(--muted);font-size:13px}
 @media(max-width:960px){
  .remove-page .tool-header{
   min-height:54px;
@@ -293,15 +305,15 @@ button:disabled{opacity:.52;cursor:not-allowed}
   gap:5px;
  }
  .remove-page .tool-header strong{font-size:14px}
- .remove-page .tool-header nav{margin:0 0 0 auto;gap:2px}
+ .remove-page .tool-header nav{gap:2px}
  .remove-page .tool-header nav a,.remove-page .tool-header #logout{padding:0 7px;min-width:42px;font-size:13px}
  .remove-page .tool-header .desktop-label{display:none}
  .remove-page .tool-header .mobile-label{display:inline}
  .remove-page .box{
   padding:8px max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
  }
- .workspace{gap:8px}
- .import-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:5px}
+ .workspace{gap:6px}
+ .import-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:3px;padding:0 4px 2px}
  .import-bar button{padding-inline:8px}
  #pasteTarget{justify-content:center;padding-inline:4px;text-align:center}
  #pasteTarget:empty::before{font-size:12px}
@@ -309,31 +321,24 @@ button:disabled{opacity:.52;cursor:not-allowed}
  .mobile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  .workspace button,.split-results button,.result button,.split-card a{min-height:44px}
  .preview{display:block;min-height:0}
- .preview .panel{display:none;padding:8px;gap:8px}
+ .preview .panel{display:none;padding:6px;gap:4px}
  .preview .panel.mobile-active{display:flex}
  #panelEdit.mobile-active{display:grid;grid-template-rows:auto auto auto}
- .editor-head .title{display:none}
- .view-tools{width:100%;justify-content:flex-start;flex-wrap:nowrap;gap:4px}
- .view-tools button{flex:1 1 0;padding-inline:4px;white-space:nowrap}
- #panBtn,#bgCheckBtn{flex:1.55 0 auto;padding-inline:6px}
- .editor-canvas{height:max(220px,calc(100svh - 550px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+ .editor-heading,.workspace #canvasPickBtn{display:none}
+ #editPrompt{display:inline}
+ .view-tools{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,.85fr)) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.4fr);gap:0}
+ .workspace .view-tools button{min-width:0;min-height:40px;padding-inline:0;border:0;font-size:12px;white-space:nowrap}
+ .editor-canvas{height:max(236px,calc(100svh - 414px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
  .preview-frame{flex:auto;min-height:0;height:min(65svh,calc(100vw - 34px));max-height:540px}
- .tool-primary,.mode-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .tool-primary button,.mode-tools button{padding-inline:4px}
- .tool-settings{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
- #brushControls,#featherControls{flex-wrap:nowrap}
- #wandControls{grid-column:1/-1}
- .tools input[type=range]{width:clamp(60px,18vw,120px);height:36px}
- .tools input[type=number]{min-height:44px;font-size:16px}
- #featherPx{width:45px;padding-inline:4px}
+ .tools{grid-template-columns:minmax(0,1fr)}
+ .tool-auto button,.tool-actions button,.mode-tools button{padding-inline:4px}
+ .tool-settings{gap:10px}
+ .slider-control input{height:44px}
  .split-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
 }
 @media(max-width:365px){
  .import-bar button{font-size:13px;padding-inline:6px}
- .mode-tools button{font-size:13px}
  #pasteTarget:empty::before{font-size:11px}
- #zoomOutBtn,#zoomInBtn{min-width:34px}
- #zoomResetBtn{min-width:46px}
 }
 @media(max-width:960px) and (max-height:500px) and (orientation:landscape){
  .remove-page .box{padding-top:6px}
@@ -342,21 +347,13 @@ button:disabled{opacity:.52;cursor:not-allowed}
  #panelEdit.mobile-active{
   padding:6px;
   gap:6px;
-  grid-template-columns:minmax(0,1fr) clamp(205px,34vw,250px);
-  grid-template-rows:auto minmax(0,1fr) auto auto;
-  grid-template-areas:"canvas view" "canvas primary" "modes modes" "settings settings";
+  grid-template-columns:minmax(0,1fr) clamp(267px,36vw,320px);
+  grid-template-rows:auto 1fr;
+  grid-template-areas:"canvas view" "canvas tools";
  }
  .editor-head{grid-area:view}
  .editor-canvas{grid-area:canvas;height:auto;min-height:max(230px,calc(100svh - 165px))}
- .tools{display:contents}
- .view-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
- .view-tools button{grid-column:span 2}
- #panBtn{grid-column:1/4;grid-row:1}
- #bgCheckBtn{grid-column:4/7;grid-row:1}
- .tool-primary{grid-area:primary;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
- .mode-tools{grid-area:modes;grid-template-columns:repeat(6,minmax(0,1fr))}
- .tool-settings{grid-area:settings;display:flex}
- .tools input[type=range]{width:clamp(60px,8vw,76px)}
+ .tools{grid-area:tools;align-content:start}
  .preview-frame{height:clamp(132px,calc(100svh - 258px),260px)}
 }
 @media(hover:none),(pointer:coarse){
@@ -403,13 +400,17 @@ button:disabled{opacity:.52;cursor:not-allowed}
   <div class="preview">
    <section class="panel editor-panel mobile-active" id="panelEdit" aria-labelledby="editTitle">
     <header class="editor-head">
-     <h1 class="title" id="editTitle">② 去背修補</h1>
+     <div class="editor-heading" id="editorHeading">
+      <h1 class="title" id="editTitle">② 去背修補</h1>
+     </div>
      <div class="tool-group view-tools" role="group" aria-label="畫布顯示">
-      <button id="panBtn" type="button" aria-pressed="false" disabled>移動畫布</button>
+      <button id="panBtn" type="button" aria-label="平移畫布" title="平移畫布" aria-pressed="false" disabled>平移</button>
       <button id="zoomOutBtn" type="button" aria-label="縮小畫布" disabled>−</button>
       <button id="zoomResetBtn" type="button" aria-label="還原畫布縮放" disabled>100%</button>
       <button id="zoomInBtn" type="button" aria-label="放大畫布" disabled>＋</button>
       <button id="bgCheckBtn" type="button" aria-pressed="false" disabled>深灰底</button>
+      <button id="splitBtn" type="button" aria-label="拆成單張" title="拆成單張" disabled>拆圖</button>
+      <button id="clearSelectionBtn" type="button" disabled>取消選取</button>
      </div>
     </header>
     <div class="editor-canvas">
@@ -418,41 +419,43 @@ button:disabled{opacity:.52;cursor:not-allowed}
        <canvas id="editCanvas"></canvas>
        <canvas id="maskOverlay" style="position:absolute;pointer-events:none"></canvas>
       </div>
-      <div class="placeholder" id="editPh">選擇或貼上圖片開始</div>
+      <div class="placeholder" id="editPh">
+       <button id="canvasPickBtn" class="primary" type="button" title="也可以拖入或貼上圖片">選擇圖片</button>
+       <span id="editPrompt">選擇或貼上圖片開始</span>
+      </div>
      </div>
     </div>
     <div class="tools">
-     <div class="tool-primary" role="group" aria-label="修補與拆圖">
-      <button id="autoCutBtn" class="primary" type="button" disabled>自動去背</button>
-      <button id="eraseBtn" class="active" type="button" aria-pressed="true" disabled>擦除</button>
-      <button id="restoreBtn" type="button" aria-pressed="false" disabled>補回</button>
-      <button id="undoBtn" type="button" disabled>復原</button>
-      <button id="resetCutBtn" type="button" disabled>重設修補</button>
-      <button id="splitBtn" type="button" disabled>拆成單張</button>
+     <div class="tool-auto">
+      <button id="autoCutBtn" class="primary" type="button" aria-label="Auto 自動去背" title="自動去背" disabled>Auto</button>
+     </div>
+     <div class="tool-actions" role="group" aria-label="修補操作">
+      <button id="eraseBtn" class="active" type="button" aria-label="擦除" title="擦除" aria-pressed="true" disabled>⊖</button>
+      <button id="restoreBtn" type="button" aria-label="補回" title="補回" aria-pressed="false" disabled>⊕</button>
+      <button id="shapeMoveBtn" type="button" aria-label="移動" title="移動選取內容" aria-pressed="false" disabled>⿴</button>
+      <button id="undoBtn" type="button" aria-label="復原" title="復原" disabled>⬅&#xfe0e;</button>
+      <button id="resetCutBtn" type="button" aria-label="重設" title="重設修補" disabled>↻</button>
      </div>
      <div class="mode-tools" role="group" aria-label="修補方式">
       <button id="shapeCircleBtn" class="active" type="button" aria-pressed="true" disabled>筆刷</button>
-      <button id="shapeBoxBtn" type="button" aria-pressed="false" disabled>框選修補</button>
+      <button id="shapeBoxBtn" type="button" aria-pressed="false" disabled>選取</button>
       <button id="shapeWandBtn" type="button" aria-pressed="false" disabled>魔術棒</button>
-      <button id="shapeMoveBtn" type="button" aria-pressed="false" disabled>框選移動</button>
-      <button id="shapeBrushMoveBtn" type="button" aria-pressed="false" disabled>筆刷選取移動</button>
-      <button id="clearSelectionBtn" type="button" disabled>取消選取</button>
      </div>
      <div class="tool-settings" role="group" aria-label="修補參數">
-      <div class="tool-group" id="brushControls">
+      <div class="slider-control" id="brushControls">
        <label for="brushSize" class="tool-label">筆刷大小</label>
-       <input id="brushSize" type="range" min="5" max="160" value="60">
+       <input id="brushSize" type="range" min="5" max="100" value="60">
        <output id="brushValue" for="brushSize" aria-live="off">60</output>
       </div>
-      <div class="tool-group" id="featherControls">
-       <label for="featherPx" class="tool-label">邊緣羽化</label>
-       <input id="featherPx" type="number" min="0" max="20" step="1" value="0">
-       <span class="tool-label">px</span>
+      <div class="slider-control" id="wandControls" hidden>
+       <label for="wandTolerance" class="tool-label">容許度</label>
+       <input id="wandTolerance" type="range" min="0" max="30" value="20">
+       <output id="wandValue" for="wandTolerance" aria-live="off">20</output>
       </div>
-      <div class="tool-group" id="wandControls">
-       <label for="wandTolerance" class="tool-label">魔術棒容差</label>
-       <input id="wandTolerance" type="range" min="0" max="120" value="20">
-       <input id="wandToleranceNum" type="number" min="0" max="120" value="20" aria-label="魔術棒容差數值">
+      <div class="slider-control" id="featherControls">
+       <label for="featherPx" class="tool-label">羽化</label>
+       <input id="featherPx" type="range" min="0" max="20" step="1" value="0">
+       <output id="featherValue" for="featherPx" aria-live="off">0</output>
       </div>
      </div>
     </div>
@@ -493,6 +496,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 
  <section id="splitResults" class="split-results" hidden aria-label="拆分圖片">
   <div class="split-heading"><h3 id="splitTitle">拆分結果</h3><button id="uploadAllSplitBtn" type="button">全部上傳</button><button id="mergeSplitBtn" type="button">合併勾選圖片</button></div>
+  <p class="split-empty" id="splitEmpty" role="status" hidden></p>
   <div id="splitGrid" class="split-grid"></div>
  </section>
 
@@ -534,11 +538,11 @@ const VISIBLE_ALPHA=10;
 // Tool sizes use the existing 600px coordinate system; image pixels stay native.
 const editScale=()=>canvas.width/600;
 
-let splitPieces=[],splitUploading=false;
+let splitPieces=[],splitPreviewActive=false,splitUploading=false,splitPreviewError='';
 let replaceTarget=null;
 let originalDataUrl='',finalDataUrl='',originalSource=null,removedSource=null,originalWork=null;
 let panning=false,panStart=null;
-let mode='erase',shapeMode='circle',drawing=false,pointerInside=false;
+let mode='erase',repairMode='erase',shapeMode='circle',drawing=false,pointerInside=false;
 let lastPoint=null,startPoint=null,currentPoint=null,startClient=null,currentClient=null;
 let history=[],finalTimer=0,zoomLevel=1,bgDark=false;
 let moveSelection=null,moveDrag=null,moveSelecting=false;
@@ -549,7 +553,16 @@ let loadVersion=0,autoBusy=false,resetBaseline=null,baselineIsCut=false;
 preload({model:CUT_MODEL}).catch(()=>{});
 
 /* 圖片 */
-$('drop').onclick=()=>$('file').click();
+const importBar=document.querySelector('.import-bar');
+const mobileImport=matchMedia('(max-width:960px)');
+function placeImportStatus(){
+ const container=mobileImport.matches?importBar:$('editorHeading');
+ container.append($('status'));
+}
+mobileImport.addEventListener('change',placeImportStatus);
+placeImportStatus();
+
+$('drop').onclick=$('canvasPickBtn').onclick=()=>$('file').click();
 $('file').onchange=()=>{const f=$('file').files[0];if(f)handleFile(f)};
 
 const pasteTarget=$('pasteTarget');
@@ -584,18 +597,27 @@ document.addEventListener('paste',e=>{
 });
 pasteTarget.addEventListener('input',()=>{pasteTarget.textContent=''});
 
-['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,e=>{
- e.preventDefault();e.stopPropagation();$('drop').classList.add('drag');
-}));
-
-['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{
- e.preventDefault();e.stopPropagation();$('drop').classList.remove('drag');
-}));
-
-$('drop').addEventListener('drop',e=>{
- const f=[...e.dataTransfer.files].find(x=>x.type.startsWith('image/'));
- if(f)handleFile(f);else $('status').textContent='❌ 請拖入圖片檔';
-});
+for(const target of [$('drop'),editBox]){
+ const acceptsDrop=()=>target!==editBox||!mobileImport.matches;
+ for(const event of ['dragenter','dragover']){
+  target.addEventListener(event,e=>{
+   if(!acceptsDrop())return;
+   e.preventDefault();
+   target.classList.add('drag');
+  });
+ }
+ target.addEventListener('dragleave',e=>{
+  if(!target.contains(e.relatedTarget))target.classList.remove('drag');
+ });
+ target.addEventListener('drop',e=>{
+  if(!acceptsDrop())return;
+  e.preventDefault();
+  target.classList.remove('drag');
+  const image=[...e.dataTransfer.files].find(file=>file.type.startsWith('image/'));
+  if(image)handleFile(image);
+  else $('status').textContent='❌ 請拖入圖片檔';
+ });
+}
 
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>e.preventDefault());
@@ -606,32 +628,34 @@ $('eraseBtn').onclick=()=>setMode('erase');
 $('shapeCircleBtn').onclick=()=>setShapeMode('circle');
 $('shapeBoxBtn').onclick=()=>setShapeMode('box');
 $('shapeWandBtn').onclick=()=>setShapeMode('wand');
-$('shapeBrushMoveBtn').onclick=()=>setShapeMode('brushMove');
 $('clearSelectionBtn').onclick=cancelMove;
-$('shapeMoveBtn').onclick=()=>setShapeMode('move');
+$('shapeMoveBtn').onclick=()=>setMode('move');
 $('undoBtn').onclick=undo;
 $('resetCutBtn').onclick=resetCut;
 $('autoCutBtn').onclick=autoCut;
 $('splitBtn').onclick=splitCurrent;
 $('uploadAllSplitBtn').onclick=()=>uploadSplitPieces(splitPieces);
 $('mergeSplitBtn').onclick=mergeSplitPieces;
-$('uploadCutBtn').onclick=()=>upload(finalDataUrl);
+$('uploadCutBtn').onclick=()=>{if(finalDataUrl&&!previewUpdating()&&!splitUploading)upload(finalDataUrl)};
 $('uploadOriginalBtn').onclick=()=>upload(originalDataUrl);
 $('resetBtn').onclick=resetAll;
 $('copyBtn').onclick=copyUrl;
 $('outputRedBtn').onclick=()=>setOutputColor('red');
 $('outputBlueBtn').onclick=()=>setOutputColor('blue');
 $('outputSmallBtn').onclick=()=>setOutputColor('small');
-$('outputCenterBtn').onclick=()=>{outputCentered=!outputCentered;refreshOutputButtons()};
+$('outputCenterBtn').onclick=()=>{
+ if(previewUpdating()||splitUploading)return;
+ outputCentered=!outputCentered;refreshOutputButtons();
+};
 function setOutputColor(color){
+ if(previewUpdating()||splitUploading)return;
  outputColor=color;outputCentered=false;refreshOutputButtons();
 }
 function refreshOutputButtons(){
- if(splitUploading)return;
  for(const [id,active] of [['outputRedBtn',outputColor==='red'],['outputBlueBtn',outputColor==='blue'],['outputSmallBtn',outputColor==='small'],['outputCenterBtn',outputCentered]]){
   $(id).classList.toggle('active',active);$(id).setAttribute('aria-pressed',String(active));
  }
- if(originalWork){finalDataUrl=make600Image(canvas);$('resultImg').src=finalDataUrl;}
+ if(originalWork)renderFinalPreview();
  renderSplitPieces();
 }
 
@@ -733,18 +757,8 @@ function setCursorSize(){
 }
 setCursorSize();
 
-/* 魔術棒容差 */
-$('wandTolerance').oninput=()=>$('wandToleranceNum').value=$('wandTolerance').value;
-$('wandToleranceNum').oninput=syncTolerance;
-$('wandToleranceNum').onchange=syncTolerance;
-
-function syncTolerance(){
- let v=Number($('wandToleranceNum').value);
- if(isNaN(v))v=40;
- v=Math.max(0,Math.min(120,v));
- $('wandToleranceNum').value=v;
- $('wandTolerance').value=v;
-}
+$('wandTolerance').oninput=()=>$('wandValue').textContent=$('wandTolerance').value;
+$('featherPx').oninput=()=>$('featherValue').textContent=$('featherPx').value;
 
 let handoffStarted=false;
 async function loadHistoryImage(){
@@ -766,7 +780,6 @@ if(window.jiwuTools?.authenticated)loadHistoryImage();
 /* 載入 */
 async function handleFile(f,target=null){
  if(splitUploading)return;
- clearSplitPieces();$('splitBtn').disabled=true;
  if(!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
  if(!f||!f.type.startsWith('image/'))return $('status').textContent='❌ 請選擇圖片檔';
  resetAll();
@@ -776,7 +789,8 @@ async function handleFile(f,target=null){
  const version=loadVersion;
  $('resetBtn').disabled=false;
  $('status').textContent='正在載入圖片…';
- $('editPh').textContent='載入中…';
+ $('editPrompt').textContent='載入中…';
+ $('canvasPickBtn').hidden=true;
  try{
   const dataUrl=await fileToDataUrl(f);
   const source=await loadImage(dataUrl);
@@ -788,7 +802,7 @@ async function handleFile(f,target=null){
   $('uploadOriginalBtn').disabled=false;
   setupEditor();
   resetBaseline=cloneCanvas(canvas);baselineIsCut=false;
-  ['restoreBtn','eraseBtn','shapeCircleBtn','shapeBoxBtn','shapeWandBtn','shapeMoveBtn','shapeBrushMoveBtn','clearSelectionBtn','resetCutBtn','autoCutBtn',
+  ['restoreBtn','eraseBtn','shapeCircleBtn','shapeBoxBtn','shapeWandBtn','shapeMoveBtn','clearSelectionBtn','resetCutBtn','autoCutBtn',
    'panBtn','zoomOutBtn','zoomResetBtn','zoomInBtn','bgCheckBtn'].forEach(id=>$(id).disabled=false);
   applyZoom(true);updateFinal();
   $('status').textContent=target?'已載入「'+target.name+'」':'已載入圖片';
@@ -796,13 +810,15 @@ async function handleFile(f,target=null){
   if(version!==loadVersion)return;
   console.error(e);
   $('status').textContent='❌ 載入失敗：'+e.message;
-  $('editPh').textContent='載入失敗';
+  $('editPrompt').textContent='載入失敗';
+  $('canvasPickBtn').hidden=false;
  }
 }
 
 async function autoCut(){
- if(!originalWork||autoBusy||splitUploading)return;
- cancelMove();clearTimeout(finalTimer);
+ if(!originalWork||autoBusy||splitUploading||drawing)return;
+ if(finalTimer)updateFinal();
+ cancelMove();
  const version=loadVersion;
  const input=cloneCanvas(canvas);
  autoBusy=true;
@@ -823,13 +839,14 @@ async function autoCut(){
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(cut,0,0);
   resetBaseline=cloneCanvas(canvas);baselineIsCut=true;
   updateFinal();
-  $('status').textContent='✅ 自動去背完成';
+  $('status').textContent='✔ 自動去背完成';
  }catch(e){
   if(version===loadVersion)$('status').textContent='❌ 去背失敗：'+e.message;
  }finally{
   if(version===loadVersion){
    autoBusy=false;
    controls.forEach((el,i)=>el.disabled=states[i]);
+   $('uploadCutBtn').disabled=!finalDataUrl;
    $('undoBtn').disabled=!history.length;
    editBox.style.pointerEvents='';
   }
@@ -869,24 +886,27 @@ function setupEditor(){
 }
 
 /* 模式 */
-function setMode(m){
- if(panning||shapeMode==='move'||shapeMode==='brushMove')setShapeMode('circle');
- mode=m;
- $('restoreBtn').classList.toggle('active',m==='restore');
- $('eraseBtn').classList.toggle('active',m==='erase');
- $('restoreBtn').setAttribute('aria-pressed',String(m==='restore'));
- $('eraseBtn').setAttribute('aria-pressed',String(m==='erase'));
+function setMode(next){
+ const shape=shapeMode==='brushMove'?'circle':shapeMode==='move'?'box':shapeMode;
+ mode=next;
+ if(next!=='move')repairMode=next;
+ setShapeMode(next==='move'&&shape==='wand'?'box':shape);
 }
 
-function setShapeMode(s){
+function setShapeMode(shape){
  cancelMove();
- shapeMode=s;
+ if(shape==='wand'&&mode==='move')mode=repairMode;
+ shapeMode=mode==='move'?(shape==='circle'?'brushMove':'move'):shape;
  setPanning(false);
- for(const [id,shape] of [['shapeMoveBtn','move'],['shapeBrushMoveBtn','brushMove'],['shapeCircleBtn','circle'],['shapeBoxBtn','box'],['shapeWandBtn','wand']]){
-  $(id).classList.toggle('active',s===shape);
-  $(id).setAttribute('aria-pressed',String(s===shape));
+ for(const [id,active] of [
+  ['eraseBtn',mode==='erase'],['restoreBtn',mode==='restore'],['shapeMoveBtn',mode==='move'],
+  ['shapeCircleBtn',shape==='circle'],['shapeBoxBtn',shape==='box'],['shapeWandBtn',shape==='wand']
+ ]){
+  $(id).classList.toggle('active',active);
+  $(id).setAttribute('aria-pressed',String(active));
  }
- hideSelection();
+ $('brushControls').hidden=shape!=='circle';
+ $('wandControls').hidden=shape!=='wand';
 }
 
 /* 滑鼠 */
@@ -906,15 +926,14 @@ editBox.addEventListener('pointerdown',e=>{
  if(!panning&&(e.clientX<rect.left||e.clientX>=rect.right||e.clientY<rect.top||e.clientY>=rect.bottom))return;
  e.preventDefault();
  if(panning){panStart={x:e.clientX,y:e.clientY,left:editBox.scrollLeft,top:editBox.scrollTop};editBox.setPointerCapture?.(e.pointerId);return}
- clearTimeout(finalTimer);
+ if(finalTimer)updateFinal();
 
  if(shapeMode==='move'||shapeMode==='brushMove'){beginMove(e);return}
 
  if(shapeMode==='wand'){
-  saveHistory();
   magicWand(getPoint(e));
   scheduleFinalUpdate(0);
-  $('status').textContent='🪄 魔術棒完成（容差 '+$('wandTolerance').value+'）';
+  $('status').textContent='🪄 魔術棒完成（容許度 '+$('wandTolerance').value+'）';
   return;
  }
 
@@ -978,7 +997,7 @@ function finishStroke(e){
  }
 
  scheduleFinalUpdate(0);
- $('status').textContent='✅ 已更新修補結果';
+ $('status').textContent='✔ 已更新修補結果';
 }
 
 /* 選取框 */
@@ -1099,7 +1118,7 @@ function finishMove(e){
    updateFinal();
   }
   moveDrag=null;
-  $('status').textContent='✅ 已移動，可繼續框選其他商品';
+  $('status').textContent='✔ 已移動，可繼續框選其他商品';
  }
  renderMoveSelection();
 }
@@ -1155,13 +1174,26 @@ function featherAmount(){
 function featherMask(mask){
  const px=featherAmount();
  if(!px)return mask;
- // 先留透明外框再模糊，避免畫布邊界延伸成不透明。
- const pad=Math.ceil(px*3),padded=document.createElement('canvas');
- padded.width=mask.width+pad*2;padded.height=mask.height+pad*2;
- padded.getContext('2d').drawImage(mask,pad,pad);
  const out=document.createElement('canvas');out.width=mask.width;out.height=mask.height;
- const c=out.getContext('2d');c.filter='blur('+px+'px)';c.drawImage(padded,-pad,-pad);
- c.filter='none';c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0);
+ const c=out.getContext('2d'),pad=Math.ceil(px*3);
+ c.save();
+ if('filter' in c){
+  // 先留透明外框再模糊，避免畫布邊界延伸成不透明。
+  const padded=document.createElement('canvas');
+  padded.width=mask.width+pad*2;padded.height=mask.height+pad*2;
+  padded.getContext('2d').drawImage(mask,pad,pad);
+  c.filter='blur('+px+'px)';
+  c.drawImage(padded,-pad,-pad);
+ }else{
+  // 無 Canvas filter 時，把原遮罩移出畫布，只畫入模糊後的陰影。
+  const offset=mask.width+pad;
+  c.shadowColor='#000';
+  c.shadowBlur=px*2;
+  c.shadowOffsetX=offset;
+  c.drawImage(mask,-offset,0);
+ }
+ c.restore();
+ c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0);
  return out;
 }
 function applyRepairMask(mask,x,y){
@@ -1200,12 +1232,16 @@ function magicWand(p){
  const sy=Math.max(0,Math.min(h-1,Math.floor(p.y)));
  const tolerance=Number($('wandTolerance').value)||0;
  const source=mode==='restore'?originalWork:canvas;
- const sc=source.getContext('2d',{willReadFrequently:true});
- const src=sc.getImageData(0,0,w,h),dst=ctx.getImageData(0,0,w,h);
+ const before=ctx.getImageData(0,0,w,h);
+ const src=source===canvas?before:source.getContext('2d').getImageData(0,0,w,h);
+ // 保存獨立的像素快照，避免 WebKit 延後複製畫布時被 putImageData 原地改寫。
+ keepHistory(before);
+ const softened=featherAmount()>0;
+ const dst=softened?null:ctx.getImageData(0,0,w,h);
  const start=sy*w+sx,si=start*4;
  const r0=src.data[si],g0=src.data[si+1],b0=src.data[si+2],a0=src.data[si+3];
  const seen=new Uint8Array(w*h),stack=new Int32Array(w*h);
- let top=0;
+ let top=0,left=sx,right=sx,topEdge=sy,bottom=sy;
  stack[top++]=start;seen[start]=1;
 
  const push=n=>{if(!seen[n]){seen[n]=1;stack[top++]=n}};
@@ -1216,12 +1252,16 @@ function magicWand(p){
   const diff=Math.max(Math.abs(r-r0),Math.abs(g-g0),Math.abs(b-b0),Math.abs(a-a0));
   if(diff>tolerance)continue;
 
-  if(mode==='erase')dst.data[i+3]=0;
+  const x=pos%w,y=(pos/w)|0;
+  if(softened){
+   seen[pos]=2;
+   left=Math.min(left,x);right=Math.max(right,x);
+   topEdge=Math.min(topEdge,y);bottom=Math.max(bottom,y);
+  }else if(mode==='erase')dst.data[i+3]=0;
   else{
    dst.data[i]=r;dst.data[i+1]=g;dst.data[i+2]=b;dst.data[i+3]=a;
   }
 
-  const x=pos%w,y=(pos/w)|0;
   if(x>0)push(pos-1);
   if(x<w-1)push(pos+1);
   if(y>0)push(pos-w);
@@ -1232,7 +1272,22 @@ function magicWand(p){
   if(x<w-1&&y<h-1)push(pos+w+1);
  }
 
- ctx.putImageData(dst,0,0);
+ if(!softened){
+  ctx.putImageData(dst,0,0);
+  return;
+ }
+ const mask=document.createElement('canvas');
+ mask.width=right-left+1;
+ mask.height=bottom-topEdge+1;
+ const maskContext=mask.getContext('2d');
+ const pixels=maskContext.createImageData(mask.width,mask.height);
+ for(let y=0;y<mask.height;y++){
+  for(let x=0;x<mask.width;x++){
+   if(seen[(topEdge+y)*w+left+x]===2)pixels.data[(y*mask.width+x)*4+3]=255;
+  }
+ }
+ maskContext.putImageData(pixels,0,0);
+ applyRepairMask(mask,left,topEdge);
 }
 
 /* 歷史 */
@@ -1261,8 +1316,11 @@ function undo(){
  canvas.width=h.width;canvas.height=h.height;
  resizeOriginalWork(h.width,h.height);
  applyZoom(false);
- ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.drawImage(h,0,0);
+ if(h instanceof ImageData)ctx.putImageData(h,0,0);
+ else{
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(h,0,0);
+ }
  $('undoBtn').disabled=!history.length;
  scheduleFinalUpdate(0);
  $('status').textContent='↩ 已復原';
@@ -1270,14 +1328,17 @@ function undo(){
 
 function resetCut(){
  if(!resetBaseline)return;
- cancelMove();clearTimeout(finalTimer);
+ cancelMove();
  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(resetBaseline,0,0);
  history=[];$('undoBtn').disabled=true;
  scheduleFinalUpdate(0);
- $('status').textContent=baselineIsCut?'✅ 已重設為自動去背結果':'✅ 已重設為載入時的圖片';
+ $('status').textContent=baselineIsCut?'✔ 已重設為自動去背結果':'✔ 已重設為載入時的圖片';
 }
 
 /* 600×600 */
+function previewUpdating(){
+ return autoBusy||drawing||finalTimer!==0;
+}
 function scheduleFinalUpdate(delay=60){
  clearTimeout(finalTimer);
  finalTimer=setTimeout(()=>{
@@ -1286,14 +1347,21 @@ function scheduleFinalUpdate(delay=60){
  },delay);
 }
 
-function updateFinal(){
- clearSplitPieces();
+function updateFinal({preserveMerges=true}={}){
+ clearTimeout(finalTimer);finalTimer=0;
+ if(!originalWork)return;
  $('splitBtn').disabled=false;
+ renderFinalPreview();
+ if(splitPreviewActive)refreshSplitPreview(preserveMerges);
+}
+
+function renderFinalPreview(){
  finalDataUrl=make600Image(canvas);
- $('resultImg').src=finalDataUrl;
- $('resultImg').hidden=false;
- $('resultPh').style.display='none';
- $('uploadCutBtn').disabled=false;
+ if(finalDataUrl)$('resultImg').src=finalDataUrl;
+ else $('resultImg').removeAttribute('src');
+ $('resultImg').hidden=!finalDataUrl;
+ $('resultPh').style.display=finalDataUrl?'none':'block';
+ $('uploadCutBtn').disabled=!finalDataUrl;
 }
 
 function make600Image(source){
@@ -1309,7 +1377,7 @@ function make600Image(source){
   }
  }
 
- if(maxX<0)throw new Error('找不到商品');
+ if(maxX<0)return '';
 
  const pad=Math.ceil(3*editScale());
  const x1=Math.max(0,minX-pad);
@@ -1338,100 +1406,170 @@ function make600Image(source){
 
 /* Split uses only the edit canvas alpha, never the grey preview background. */
 function clearSplitPieces(){
- splitPieces=[];$('splitGrid').replaceChildren();$('splitResults').hidden=true;
+ splitPreviewActive=false;splitPreviewError='';splitPieces=[];
+ $('splitGrid').replaceChildren();$('splitResults').hidden=true;
 }
 function splitCurrent(){
- if(!originalWork||autoBusy||splitUploading)return;
- cancelMove();clearTimeout(finalTimer);
+ if(!originalWork||autoBusy||splitUploading||drawing)return;
+ cancelMove();
+ splitPreviewActive=true;
+ updateFinal({preserveMerges:false});
+ if(splitPreviewError)$('status').textContent='❌ '+splitPreviewError;
+ else $('status').textContent=splitPieces.length?'✔ 已拆成 '+splitPieces.length+' 張，大小沿用紅／藍／小／中設定':'找不到可拆分的商品';
+ $('splitResults').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function collectSplitPieces(){
+ const w=canvas.width,h=canvas.height,pixels=ctx.getImageData(0,0,w,h),d=pixels.data;
+ const scale=editScale(),pad=Math.ceil(3*scale);
+ const labels=new Int32Array(w*h),queue=new Int32Array(w*h),parts=[];
+ for(let start=0;start<w*h;start++){
+  if(labels[start]||d[start*4+3]<=VISIBLE_ALPHA)continue;
+  const id=parts.length+1,part={id,count:0,x:w,y:h,x2:0,y2:0};
+  let head=0,tail=0;queue[tail++]=start;labels[start]=id;
+  while(head<tail){
+   const pos=queue[head++],x=pos%w,y=(pos/w)|0;
+   part.count++;part.x=Math.min(part.x,x);part.y=Math.min(part.y,y);part.x2=Math.max(part.x2,x);part.y2=Math.max(part.y2,y);
+   for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
+    const n=yy*w+xx;if(!labels[n]&&d[n*4+3]>VISIBLE_ALPHA){labels[n]=id;queue[tail++]=n}
+   }
+  }
+  parts.push(part);
+ }
+ const largest=parts.reduce((n,p)=>Math.max(n,p.count),0),minimum=Math.max(24*scale*scale,largest*.015);
+ const main=parts.filter(p=>p.count>=minimum).map(p=>({...p,ids:new Set([p.id])}));
+ if(!main.length)return [];
+ // Attach nearby tiny fringe/loop fragments without joining two full products.
+ for(const p of parts.filter(p=>p.count<minimum)){
+  let nearest=null,distance=Infinity;
+  for(const m of main){const gap=Math.hypot(Math.max(0,m.x-p.x2,p.x-m.x2),Math.max(0,m.y-p.y2,p.y-m.y2));if(gap<distance){distance=gap;nearest=m}}
+  if(nearest&&distance<=10*scale){nearest.ids.add(p.id);nearest.x=Math.min(nearest.x,p.x);nearest.y=Math.min(nearest.y,p.y);nearest.x2=Math.max(nearest.x2,p.x2);nearest.y2=Math.max(nearest.y2,p.y2)}
+ }
+ // Retain the same visible soft-edge width at every source resolution.
+ const owners=new Array(parts.length+1);
+ for(const p of main)for(const id of p.ids)owners[id]=p;
+ let head=0,tail=0;
+ for(let pos=0;pos<w*h;pos++)if(owners[labels[pos]])queue[tail++]=pos;
+ for(let edge=0;edge<pad&&head<tail;edge++){
+  const end=tail;
+  while(head<end){
+   const pos=queue[head++],id=labels[pos],p=owners[id],x=pos%w,y=(pos/w)|0;
+   for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
+    const n=yy*w+xx,alpha=d[n*4+3];
+    if(labels[n]||!alpha||alpha>VISIBLE_ALPHA)continue;
+    labels[n]=id;queue[tail++]=n;
+    p.x=Math.min(p.x,xx);p.y=Math.min(p.y,yy);p.x2=Math.max(p.x2,xx);p.y2=Math.max(p.y2,yy);
+   }
+  }
+ }
+ main.sort((a,b)=>a.y-b.y||a.x-b.x);
+ const rows=[];
+ for(const p of main){let row=rows.find(r=>Math.abs(r.y-p.y)<Math.min(r.height,p.y2-p.y+1)*.4);if(!row){row={y:p.y,height:p.y2-p.y+1,parts:[]};rows.push(row)}row.parts.push(p)}
+ return rows.flatMap(r=>r.parts.sort((a,b)=>a.x-b.x)).map(p=>{
+  const c=document.createElement('canvas');c.width=p.x2-p.x+1+pad*2;c.height=p.y2-p.y+1+pad*2;
+  const pc=c.getContext('2d'),image=pc.createImageData(c.width,c.height);
+  for(let y=p.y;y<=p.y2;y++)for(let x=p.x;x<=p.x2;x++){
+   const index=y*w+x;if(!p.ids.has(labels[index]))continue;
+   image.data.set(d.subarray(index*4,index*4+4),((y-p.y+pad)*c.width+x-p.x+pad)*4);
+  }
+  pc.putImageData(image,0,0);return {source:c,x:p.x-pad,y:p.y-pad};
+ });
+}
+
+function splitBoundsKey(piece){
+ return [piece.x,piece.y,piece.source.width,piece.source.height].join(':');
+}
+function indexSplitBounds(pieces){
+ const index=new Map();
+ for(const piece of pieces){
+  const key=splitBoundsKey(piece);
+  index.set(key,index.has(key)?null:piece);
+ }
+ return index;
+}
+function sameSplitPixels(first,second){
+ const {width,height}=first.source;
+ const a=first.source.getContext('2d').getImageData(0,0,width,height).data;
+ const b=second.source.getContext('2d').getImageData(0,0,width,height).data;
+ for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+ return true;
+}
+function restoreSplitMerges(pieces){
+ const rawByBounds=indexSplitBounds(pieces);
+ const mergedByMember=new Map();
+ for(const piece of splitPieces){
+  if(!piece.memberKeys)continue;
+  const members=piece.memberKeys.map(key=>rawByBounds.get(key));
+  if(members.some(member=>!member||mergedByMember.has(member)))continue;
+  const merged=combineSplitPieces(members);
+  for(const member of members)mergedByMember.set(member,merged);
+ }
+ return [...new Set(pieces.map(piece=>mergedByMember.get(piece)||piece))];
+}
+function refreshSplitPreview(preserveMerges){
  try{
-  const w=canvas.width,h=canvas.height,pixels=ctx.getImageData(0,0,w,h),d=pixels.data;
-  const scale=editScale(),pad=Math.ceil(3*scale);
-  const labels=new Int32Array(w*h),queue=new Int32Array(w*h),parts=[];
-  for(let start=0;start<w*h;start++){
-   if(labels[start]||d[start*4+3]<=VISIBLE_ALPHA)continue;
-   const id=parts.length+1,part={id,count:0,x:w,y:h,x2:0,y2:0};
-   let head=0,tail=0;queue[tail++]=start;labels[start]=id;
-   while(head<tail){
-    const pos=queue[head++],x=pos%w,y=(pos/w)|0;
-    part.count++;part.x=Math.min(part.x,x);part.y=Math.min(part.y,y);part.x2=Math.max(part.x2,x);part.y2=Math.max(part.y2,y);
-    for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
-     const n=yy*w+xx;if(!labels[n]&&d[n*4+3]>VISIBLE_ALPHA){labels[n]=id;queue[tail++]=n}
-    }
-   }
-   parts.push(part);
+  const collected=collectSplitPieces();
+  const pieces=preserveMerges?restoreSplitMerges(collected):collected;
+  const previousByBounds=indexSplitBounds(splitPieces);
+  for(const piece of pieces){
+   const previous=previousByBounds.get(splitBoundsKey(piece));
+   if(!previous)continue;
+   piece.checked=previous.checked;
+   // An upload is valid only for the exact image and output settings.
+   if(previous.uploads&&sameSplitPixels(previous,piece))piece.uploads=previous.uploads;
   }
-  const largest=parts.reduce((n,p)=>Math.max(n,p.count),0),minimum=Math.max(24*scale*scale,largest*.015);
-  const main=parts.filter(p=>p.count>=minimum).map(p=>({...p,ids:new Set([p.id])}));
-  if(!main.length)throw new Error('找不到商品，請先完成去背');
-  // Attach nearby tiny fringe/loop fragments without joining two full products.
-  for(const p of parts.filter(p=>p.count<minimum)){
-   let nearest=null,distance=Infinity;
-   for(const m of main){const gap=Math.hypot(Math.max(0,m.x-p.x2,p.x-m.x2),Math.max(0,m.y-p.y2,p.y-m.y2));if(gap<distance){distance=gap;nearest=m}}
-   if(nearest&&distance<=10*scale){nearest.ids.add(p.id);nearest.x=Math.min(nearest.x,p.x);nearest.y=Math.min(nearest.y,p.y);nearest.x2=Math.max(nearest.x2,p.x2);nearest.y2=Math.max(nearest.y2,p.y2)}
-  }
-  // Retain the same visible soft-edge width at every source resolution.
-  const owners=new Array(parts.length+1);
-  for(const p of main)for(const id of p.ids)owners[id]=p;
-  let head=0,tail=0;
-  for(let pos=0;pos<w*h;pos++)if(owners[labels[pos]])queue[tail++]=pos;
-  for(let edge=0;edge<pad&&head<tail;edge++){
-   const end=tail;
-   while(head<end){
-    const pos=queue[head++],id=labels[pos],p=owners[id],x=pos%w,y=(pos/w)|0;
-    for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
-     const n=yy*w+xx,alpha=d[n*4+3];
-     if(labels[n]||!alpha||alpha>VISIBLE_ALPHA)continue;
-     labels[n]=id;queue[tail++]=n;
-     p.x=Math.min(p.x,xx);p.y=Math.min(p.y,yy);p.x2=Math.max(p.x2,xx);p.y2=Math.max(p.y2,yy);
-    }
-   }
-  }
-  main.sort((a,b)=>a.y-b.y||a.x-b.x);
-  const rows=[];
-  for(const p of main){let row=rows.find(r=>Math.abs(r.y-p.y)<Math.min(r.height,p.y2-p.y+1)*.4);if(!row){row={y:p.y,height:p.y2-p.y+1,parts:[]};rows.push(row)}row.parts.push(p)}
-  splitPieces=rows.flatMap(r=>r.parts.sort((a,b)=>a.x-b.x)).map(p=>{
-   const c=document.createElement('canvas');c.width=p.x2-p.x+1+pad*2;c.height=p.y2-p.y+1+pad*2;
-   const pc=c.getContext('2d'),image=pc.createImageData(c.width,c.height);
-   for(let y=p.y;y<=p.y2;y++)for(let x=p.x;x<=p.x2;x++){
-    const index=y*w+x;if(!p.ids.has(labels[index]))continue;
-    image.data.set(d.subarray(index*4,index*4+4),((y-p.y+pad)*c.width+x-p.x+pad)*4);
-   }
-   pc.putImageData(image,0,0);return {source:c,x:p.x-pad,y:p.y-pad};
-  });
-  renderSplitPieces();$('status').textContent='✅ 已拆成 '+splitPieces.length+' 張，大小沿用紅／藍／小／中設定';
-  $('splitResults').scrollIntoView({behavior:'smooth',block:'nearest'});
- }catch(e){clearSplitPieces();$('status').textContent='❌ '+e.message}
+  splitPieces=pieces;
+  splitPreviewError='';
+  renderSplitPieces();
+ }catch(e){
+  console.error(e);
+  splitPieces=[];
+  splitPreviewError='無法更新拆分預覽：'+e.message;
+  renderSplitPieces();
+ }
 }
 function splitOutputKey(){return outputColor+':'+outputCentered}
 function splitUploadUrl(piece){return piece.uploads?.[splitOutputKey()]||''}
 function renderSplitPieces(){
- const grid=$('splitGrid');grid.replaceChildren();$('splitResults').hidden=!splitPieces.length;
- if(!splitPieces.length)return;
+ if(!splitPreviewActive)return;
+ const fragment=document.createDocumentFragment();
+ $('splitResults').hidden=false;
+ $('splitEmpty').hidden=splitPieces.length>0;
+ $('splitEmpty').textContent=splitPieces.length?'':splitPreviewError||'目前沒有可拆分的商品';
  $('splitTitle').textContent='拆分結果 · '+splitPieces.length+' 張';
- const allUploaded=splitPieces.every(p=>splitUploadUrl(p));
- $('uploadAllSplitBtn').disabled=splitUploading||allUploaded;
+ const allUploaded=splitPieces.length>0&&splitPieces.every(p=>splitUploadUrl(p));
+ $('uploadAllSplitBtn').disabled=splitUploading||!splitPieces.length||allUploaded;
  $('uploadAllSplitBtn').textContent=allUploaded?'全部已上傳':'全部上傳';
+ $('mergeSplitBtn').disabled=splitUploading||splitPieces.length<2;
  splitPieces.forEach((piece,i)=>{
   const data=make600Image(piece.source),card=document.createElement('div');card.className='split-card';
+  piece.previewData=data;
   const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=i;check.setAttribute('aria-label','勾選第 '+(i+1)+' 張');
+  check.checked=!!piece.checked;
+  check.onchange=()=>{piece.checked=check.checked};
   label.append(check,document.createTextNode('第 '+(i+1)+' 張'));
   const img=document.createElement('img');img.src=data;img.alt='拆分第 '+(i+1)+' 張';
   const actions=document.createElement('div');actions.className='split-actions';
+  const guardPreview=e=>{if(previewUpdating()||!splitPieces.includes(piece))e.preventDefault()};
   const download=document.createElement('a');download.href=data;download.download='split-'+String(i+1).padStart(2,'0')+'.png';download.textContent='下載';
+  download.onclick=guardPreview;
   const button=document.createElement('button');button.className='split-upload';
   const url=splitUploadUrl(piece);
   button.textContent=url?'已上傳':'上傳';button.disabled=splitUploading||!!url;
   button.onclick=()=>uploadSplitPieces([piece]);
   if(url){
-   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='圖片網址';actions.append(link);
+   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='圖片網址';
+   link.onclick=guardPreview;actions.append(link);
   }
-  actions.append(download,button);card.append(label,img,actions);grid.append(card);
+  actions.append(download,button);card.append(label,img,actions);fragment.append(card);
  });
+ $('splitGrid').replaceChildren(fragment);
 }
 async function uploadSplitPieces(pieces){
- if(splitUploading||!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
+ if(splitUploading||previewUpdating()||!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
  const key=splitOutputKey();
- const pending=pieces.filter(p=>!p.uploads?.[key]).map(piece=>({piece,data:make600Image(piece.source),index:splitPieces.indexOf(piece)}));
+ const pending=pieces.filter(p=>splitPieces.includes(p)&&p.previewData&&!p.uploads?.[key])
+  .map(piece=>({piece,data:piece.previewData,index:splitPieces.indexOf(piece)}));
  if(!pending.length)return;
  splitUploading=true;
  const controls=[...document.querySelectorAll('.workspace button,.workspace input,#uploadAllSplitBtn,#mergeSplitBtn,.split-card button,.split-card input')];
@@ -1459,19 +1597,23 @@ async function uploadSplitPieces(pieces){
   splitUploading=false;controls.forEach((el,i)=>el.disabled=states[i]);editBox.style.pointerEvents=oldPointer;
   renderSplitPieces();
   const remaining=pending.length-success;
-  $('status').textContent=remaining?'已上傳 '+success+' 張，尚有 '+remaining+' 張未完成；可再按「全部上傳」重試':'✅ 上傳完成，共 '+success+' 張';
+  $('status').textContent=remaining?'已上傳 '+success+' 張，尚有 '+remaining+' 張未完成；可再按「全部上傳」重試':'✔ 上傳完成，共 '+success+' 張';
  }
 }
 function mergeSplitPieces(){
- if(splitUploading)return;
+ if(splitUploading||previewUpdating())return;
  const selected=[...$('splitGrid').querySelectorAll('input:checked')].map(e=>Number(e.value));
  if(selected.length<2){$('status').textContent='請勾選至少兩張圖片再合併';return}
  const pieces=selected.map(i=>splitPieces[i]);
+ const merged=combineSplitPieces(pieces);
+ splitPieces=splitPieces.flatMap((p,i)=>i===selected[0]?[merged]:selected.includes(i)?[]:[p]);
+ renderSplitPieces();$('status').textContent='✔ 已合併勾選圖片';
+}
+function combineSplitPieces(pieces){
  const x=Math.min(...pieces.map(p=>p.x)),y=Math.min(...pieces.map(p=>p.y));
  const c=document.createElement('canvas');c.width=Math.max(...pieces.map(p=>p.x+p.source.width))-x;c.height=Math.max(...pieces.map(p=>p.y+p.source.height))-y;
  const cc=c.getContext('2d');pieces.forEach(p=>cc.drawImage(p.source,p.x-x,p.y-y));
- splitPieces=splitPieces.flatMap((p,i)=>i===selected[0]?[{source:c,x,y}]:selected.includes(i)?[]:[p]);
- renderSplitPieces();$('status').textContent='✅ 已合併勾選圖片';
+ return {source:c,x,y,memberKeys:pieces.flatMap(piece=>piece.memberKeys||[splitBoundsKey(piece)])};
 }
 
 /* 圖片縮小 */
@@ -1539,9 +1681,9 @@ async function upload(dataUrl){
 
   try{
    await navigator.clipboard.writeText(r.url);
-   $('status').textContent=replaceTarget?'✅ 已覆蓋原圖，原網址已複製':'✅ 上傳完成，網址已複製';
+   $('status').textContent=replaceTarget?'✔ 已覆蓋原圖，原網址已複製':'✔ 上傳完成，網址已複製';
   }catch{
-   $('status').textContent=replaceTarget?'✅ 已覆蓋原圖':'✅ 上傳完成';
+   $('status').textContent=replaceTarget?'✔ 已覆蓋原圖':'✔ 上傳完成';
   }
 
  }catch(e){
@@ -1560,7 +1702,7 @@ function resetAll(){
  editBox.style.pointerEvents="";
  document.querySelectorAll(".tools input").forEach(el=>el.disabled=false);
  cancelMove();
- clearTimeout(finalTimer);
+ clearTimeout(finalTimer);finalTimer=0;
 
  originalDataUrl=finalDataUrl='';
  originalSource=removedSource=originalWork=null;
@@ -1575,6 +1717,7 @@ function resetAll(){
 
  $('file').value='';
  $('drop').classList.remove('drag');
+ editBox.classList.remove('drag');
  $('originalImg').hidden=true;
  $('resultImg').hidden=true;
  stage.hidden=true;
@@ -1584,11 +1727,12 @@ function resetAll(){
  $('resultPh').style.display='block';
 
  $('originalPh').textContent='尚未載入圖片';
- $('editPh').textContent='選擇或貼上圖片開始';
+ $('editPrompt').textContent='選擇或貼上圖片開始';
+ $('canvasPickBtn').hidden=false;
  $('resultPh').textContent='尚未產生成品';
 
  [
-  'restoreBtn','eraseBtn','shapeCircleBtn','shapeBoxBtn','shapeWandBtn','shapeMoveBtn','shapeBrushMoveBtn','clearSelectionBtn',
+  'restoreBtn','eraseBtn','shapeCircleBtn','shapeBoxBtn','shapeWandBtn','shapeMoveBtn','clearSelectionBtn',
   'undoBtn','resetCutBtn','autoCutBtn','uploadCutBtn','uploadOriginalBtn','resetBtn',
   'panBtn','zoomOutBtn','zoomResetBtn','zoomInBtn','bgCheckBtn'
  ].forEach(id=>$(id).disabled=true);
@@ -1602,7 +1746,7 @@ function resetAll(){
 /* 複製 */
 function copyUrl(){
  navigator.clipboard.writeText($('url').textContent)
- .then(()=>$('status').textContent='✅ 網址已複製');
+ .then(()=>$('status').textContent='✔ 網址已複製');
 }
 
 /* 工具 */
