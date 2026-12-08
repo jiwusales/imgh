@@ -6,7 +6,7 @@
 <script id="jiwu-failover-transport" src="jiwu-transport.js?v=20261107-image-tools-netbird-1"></script>
 <!-- JIWU_FAILOVER:END -->
 <script>try{const t=sessionStorage.getItem('jiwu_image_tools_session');if(t&&Number(t.split('.')[0])>Date.now())document.documentElement.classList.add('tools-restoring');}catch(_){}</script>
-<link rel="stylesheet" href="./shared.css?v=20261024-2"><script src="./shared.js?v=20261024-2" defer></script>
+<link rel="stylesheet" href="./shared.css?v=20261208-create-1"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
 <meta name="jiwu-release" content="20261208-remove-copy-split-url">
@@ -362,6 +362,10 @@ button:disabled{opacity:.52;cursor:not-allowed}
  .tools{grid-area:tools;align-content:start}
  .preview-frame{height:clamp(132px,calc(100svh - 258px),260px)}
 }
+@media(max-width:370px){
+ .remove-page .tool-header strong{font-size:13px}
+ .remove-page .tool-header nav a,.remove-page .tool-header #logout{min-width:0;padding-inline:4px;font-size:12px}
+}
 @media(hover:none),(pointer:coarse){
  #brushCursor{display:none!important}
 }
@@ -377,6 +381,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  <nav aria-label="圖片工具">
   <a href="./index.html" aria-label="圖片上傳"><span class="desktop-label">圖片上傳</span><span class="mobile-label">上傳</span></a>
   <a href="./remove.html" aria-label="圖片去背"><span class="desktop-label">圖片去背</span><span class="mobile-label">去背</span></a>
+  <a href="./create.html">圖片製作</a>
   <a href="./history.html" aria-label="圖片記錄"><span class="desktop-label">圖片記錄</span><span class="mobile-label">記錄</span></a>
  </nav>
  <button type="button" id="logout">登出</button>

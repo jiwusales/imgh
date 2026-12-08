@@ -17,3 +17,10 @@ body{padding-top:100px!important;padding-left:124px!important}
  .tool-header .desktop-label{display:none}.tool-header .mobile-label{display:inline}
  .tool-header #logout{padding:8px 6px;font-size:12px}
 }
+@media(max-width:420px){
+ .tool-header.sidebar-nav{gap:4px;padding-inline:8px}
+ .sidebar-nav strong{font-size:13px}
+ .sidebar-nav nav{gap:2px}
+ .sidebar-nav nav a{min-width:0;padding-inline:4px;font-size:12px}
+ .sidebar-nav #logout{padding-inline:4px}
+}
