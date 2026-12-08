@@ -9,10 +9,11 @@
 <link rel="stylesheet" href="./shared.css?v=20261208-create-1"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261208-remove-copy-split-url">
+<meta name="jiwu-release" content="20261209-remove-fit-viewport">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
+html:has(>.remove-page){overflow:hidden;overscroll-behavior:none}
 .remove-page{
  --ink:#333;
  --muted:#5d4a3a;
@@ -26,6 +27,10 @@
  background:var(--surface);
  margin:0;
  padding:0!important;
+ display:grid;
+ grid-template-rows:auto minmax(0,1fr);
+ height:100dvh;
+ overflow:hidden;
  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif;
 }
 .remove-page .tool-header{
@@ -72,9 +77,9 @@
 }
 .remove-page .tool-login input{border-color:var(--accent-ink)}
 .remove-page .tool-login button{background:transparent;color:var(--button-ink);border-color:transparent}
-.remove-page .box{padding:12px clamp(12px,2vw,28px) 16px;margin:0 auto}
+.remove-page .box{display:grid;min-width:0;min-height:0;padding:12px clamp(12px,2vw,28px) 16px}
 .workspace,.panel,.editor-canvas,.preview-frame{min-width:0}
-.workspace{display:grid;gap:12px}
+.workspace{display:grid;grid-template-rows:minmax(0,1fr);gap:12px;min-height:0}
 .import-bar{
  display:none;
  align-items:center;
@@ -139,7 +144,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  grid-template-columns:minmax(0,1fr) clamp(230px,23vw,340px);
  grid-template-rows:repeat(2,minmax(0,1fr));
  grid-template-areas:"editor original" "editor result";
- min-height:max(620px,calc(100svh - 86px));
+ min-height:0;
  gap:12px;
 }
 .panel{
@@ -154,7 +159,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  min-height:0;
 }
 #panelEdit{grid-area:editor}
-.editor-panel{display:grid;grid-template-rows:auto minmax(280px,1fr) auto}
+.editor-panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #panelOriginal{grid-area:original}
 #panelResult{grid-area:result}
 .panel-head,.editor-head{
@@ -165,13 +170,16 @@ button:disabled{opacity:.52;cursor:not-allowed}
 }
 .title{margin:0;font-size:16px;line-height:1.3;font-weight:700}
 .editor-head .title{font-size:18px}
-.editor-heading{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
-.editor-heading .status{flex:1 1 0;min-width:6ch;margin:0}
+.editor-head{flex-wrap:wrap}
+.editor-heading{display:grid;grid-template-columns:auto minmax(0,1fr);flex:1 1 240px;align-items:center;gap:4px 10px;min-width:0}
+.editor-heading .title{white-space:nowrap}
+.editor-heading .status{margin:0}
+.editor-heading:has(.result:not([hidden])) .status{grid-column:1/-1}
 .editor-heading .status:empty{display:none}
 .preview-size{font-size:12px;color:var(--muted);white-space:nowrap}
 .preview-frame{
  flex:1 1 0;
- min-height:124px;
+ min-height:0;
  display:grid;
  place-items:center;
  container-type:size;
@@ -208,9 +216,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 #editBox{
  width:100%;
  height:100%;
- overflow:auto;
- scrollbar-width:thin;
- scrollbar-color:var(--accent-ink) #edf0f6;
+ overflow:hidden;
  overscroll-behavior:contain;
 }
 #editBox:has(#canvasStage:not([hidden])){touch-action:none}
@@ -241,7 +247,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  flex-wrap:wrap;
  min-width:0;
 }
-.view-tools{justify-content:flex-end}
+.view-tools{justify-content:flex-end;margin-left:auto}
 #zoomOutBtn,#zoomInBtn{min-width:38px}
 #zoomResetBtn{min-width:53px}
 .tool-auto,.tool-actions,.mode-tools,.tool-settings{display:grid;min-width:0}
@@ -274,23 +280,64 @@ button:disabled{opacity:.52;cursor:not-allowed}
 #selectionRect{position:fixed;display:none;border:2px dashed var(--accent-ink);background:#5d4a3a22;pointer-events:none;z-index:99}
 #brushCursor{position:fixed;display:none;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #111;pointer-events:none;transform:translate(-50%,-50%);z-index:99}
 .mobile-tabs{display:none}
-.split-results,.result{
- margin-top:14px;
+.result{display:flex;gap:4px;min-width:0;align-items:center}
+.result .url{
+ flex:1;
+ min-width:0;
+ width:100%;
+ padding:5px 8px;
+ border:1px solid #dedbe2;
+ border-radius:8px;
+ background:#f7f6f8;
+ color:var(--ink);
+ font:inherit;
+ font-size:13px;
+ text-overflow:ellipsis;
+}
+.workspace .result button{padding-inline:6px;white-space:nowrap}
+.split-results{
+ --split-gap:8px;
+ width:min(1100px,calc(100% - 24px));
+ height:min(780px,calc(100dvh - 24px));
+ max-height:none;
+ display:none;
+ grid-template-rows:auto minmax(0,1fr) auto;
+ gap:var(--split-gap);
+ overflow:hidden;
+ border:0;
  border-radius:10px;
  box-shadow:var(--card-shadow);
  background:var(--surface);
  padding:12px;
 }
-.result{display:none}
-.url{padding:10px;margin-bottom:8px;border-radius:8px;background:#f0f1f7;overflow-wrap:anywhere}
-.split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.split-card{border-radius:10px;box-shadow:var(--card-shadow);padding:9px;min-width:0}
-.split-card img{display:block;width:100%;aspect-ratio:1;background:#4a4a4a;border-radius:8px}
-.split-card .split-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.split-results[open]{display:grid}
+.split-results::backdrop{background:#26211c66}
+.split-grid{
+ display:grid;
+ grid-row:2;
+ grid-template-columns:repeat(var(--split-columns,1),minmax(0,1fr));
+ grid-template-rows:repeat(var(--split-rows,1),minmax(0,1fr));
+ gap:var(--split-gap);
+ min-height:0;
+}
+.split-card{
+ display:grid;
+ grid-template-rows:auto minmax(0,1fr) auto;
+ min-width:0;
+ min-height:0;
+ padding:6px;
+ border:1px solid #ebe7e4;
+ border-radius:10px;
+}
+.split-card label{display:flex;align-items:center;gap:4px;font-size:13px;min-height:28px}
+.split-image{display:grid;place-items:center;container-type:size;min-height:0}
+.split-image img{display:block;width:min(100cqw,100cqh,220px);aspect-ratio:1;object-fit:contain;background:#4a4a4a;border-radius:8px}
+.split-card .split-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:4px}
+.split-card .split-actions :is(button,a){justify-content:center;padding-inline:2px;font-size:12px;white-space:nowrap}
 .split-card a{
  display:inline-flex;
  align-items:center;
- min-height:38px;
+ min-height:var(--button-height);
  padding:7px 9px;
  border:1px solid transparent;
  border-radius:8px;
@@ -299,11 +346,15 @@ button:disabled{opacity:.52;cursor:not-allowed}
  text-decoration:none;
  font-size:14px;
 }
-.split-card input{width:18px;margin:6px 4px 8px 0}
-.split-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.split-card input{width:18px;height:18px;margin:0;accent-color:var(--accent-ink)}
+.split-heading,.split-footer{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .split-heading h3{margin:0 auto 0 0;font-size:16px}
-.split-empty{margin:8px 0;color:var(--muted);font-size:13px}
+.split-empty{grid-row:2;align-self:center;text-align:center;margin:0;color:var(--muted);font-size:13px}
+.split-footer{min-height:var(--button-height)}
+.split-footer .status{flex:1 1 130px;margin:0}
+.split-pager{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:13px}
 @media(max-width:960px){
+ .remove-page{--button-height:clamp(30px,6dvh,44px)}
  .remove-page .tool-header{
   min-height:54px;
   padding:max(4px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));
@@ -317,30 +368,38 @@ button:disabled{opacity:.52;cursor:not-allowed}
  .remove-page .box{
   padding:8px max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
  }
- .workspace{gap:6px}
+ .workspace{grid-template-rows:auto auto minmax(0,1fr);gap:6px}
  .import-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:3px;padding:0 4px 2px}
  .import-bar button{padding-inline:8px}
  #pasteTarget{justify-content:center;padding-inline:4px;text-align:center}
  #pasteTarget:empty::before{font-size:12px}
  .status{grid-column:1/-1;min-height:18px;margin:0 3px}
  .mobile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .workspace button,.split-results button,.result button,.split-card a{min-height:44px}
- .preview{display:block;min-height:0}
+ .preview{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"current"}
  .preview .panel{--panel-gap:4px;display:none;padding:6px}
+ #panelOriginal,#panelEdit,#panelResult{grid-area:current}
  .preview .panel.mobile-active{display:flex}
  #panelOriginal .preview-actions:has(#uploadOriginalBtn[hidden]){display:none}
- #panelEdit.mobile-active{display:grid;grid-template-rows:auto auto auto}
- .editor-heading,.workspace #canvasPickBtn{display:none}
+ #panelEdit.mobile-active{display:grid}
+ .editor-head{flex-direction:column;align-items:stretch;gap:0}
+ .editor-heading{flex:auto}
+ .editor-head .title{font-size:14px}
+ .result .url{font-size:16px}
+ .workspace #canvasPickBtn{display:none}
  #editPrompt{display:inline}
  .view-tools{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,.85fr)) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.4fr);gap:0}
- .workspace .view-tools button{min-width:0;min-height:40px;padding-inline:0;border:0;font-size:12px;white-space:nowrap}
- .editor-canvas{height:max(236px,calc(100svh - 414px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
- .preview-frame{flex:auto;min-height:0;height:min(65svh,calc(100vw - 34px));max-height:540px}
- .tools{grid-template-columns:minmax(0,1fr)}
+ .workspace .view-tools button{min-width:0;padding-inline:0;border:0;font-size:12px;white-space:nowrap}
+ .tools{grid-template-columns:minmax(0,1fr) minmax(0,5fr)}
+ .mode-tools{grid-column:1/-1}
  .tool-auto button,.tool-actions button,.mode-tools button{padding-inline:4px}
  .tool-settings{gap:10px}
- .slider-control input{height:44px}
- .split-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+ .slider-control input{height:var(--button-height)}
+ .split-results{padding:8px}
+ .split-heading button,.split-pager button{padding-inline:6px;font-size:13px}
+}
+@media(max-width:420px){
+ .split-heading{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .split-heading h3{grid-column:1/-1}
 }
 @media(max-width:365px){
  .import-bar button{font-size:13px;padding-inline:6px}
@@ -348,19 +407,20 @@ button:disabled{opacity:.52;cursor:not-allowed}
 }
 @media(max-width:960px) and (max-height:500px) and (orientation:landscape){
  .remove-page .box{padding-top:6px}
- .workspace{grid-template-columns:minmax(265px,1.25fr) minmax(0,1fr);align-items:start;row-gap:4px}
+ .workspace{grid-template-columns:minmax(255px,1.25fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:4px}
+ .mobile-tabs{align-self:start}
  .preview{grid-column:1/-1}
  #panelEdit.mobile-active{
   padding:6px;
   gap:6px;
   grid-template-columns:minmax(0,1fr) clamp(267px,36vw,320px);
-  grid-template-rows:auto 1fr;
+  grid-template-rows:auto minmax(0,1fr);
   grid-template-areas:"canvas view" "canvas tools";
  }
  .editor-head{grid-area:view}
- .editor-canvas{grid-area:canvas;height:auto;min-height:max(230px,calc(100svh - 165px))}
+ .editor-canvas{grid-area:canvas;min-height:0}
  .tools{grid-area:tools;align-content:start}
- .preview-frame{height:clamp(132px,calc(100svh - 258px),260px)}
+ .workspace .import-bar button,#pasteTarget{min-height:36px}
 }
 @media(max-width:370px){
  .remove-page .tool-header strong{font-size:13px}
@@ -413,6 +473,10 @@ button:disabled{opacity:.52;cursor:not-allowed}
     <header class="editor-head">
      <div class="editor-heading" id="editorHeading">
       <h1 class="title" id="editTitle">② 去背修補</h1>
+      <div class="result" id="result" hidden>
+       <input class="url" id="url" type="text" aria-label="上傳後的圖片網址" readonly>
+       <button id="copyBtn" type="button" aria-label="複製圖片網址">複製</button>
+      </div>
      </div>
      <div class="tool-group view-tools" role="group" aria-label="畫布顯示">
       <button id="panBtn" type="button" aria-label="平移畫布" title="平移畫布" aria-pressed="false" disabled>平移</button>
@@ -509,16 +573,25 @@ button:disabled{opacity:.52;cursor:not-allowed}
   </div>
  </div>
 
- <section id="splitResults" class="split-results" hidden aria-label="拆分圖片">
-  <div class="split-heading"><h3 id="splitTitle">拆分結果</h3><button id="uploadAllSplitBtn" type="button">全部上傳</button><button id="mergeSplitBtn" type="button">合併勾選圖片</button></div>
+ <dialog id="splitResults" class="split-results" aria-labelledby="splitTitle">
+  <div class="split-heading">
+   <h3 id="splitTitle">拆分結果</h3>
+   <button id="uploadAllSplitBtn" type="button">全部上傳</button>
+   <button id="mergeSplitBtn" type="button">合併勾選</button>
+   <button id="closeSplitBtn" type="button" autofocus>返回修補</button>
+  </div>
   <p class="split-empty" id="splitEmpty" role="status" hidden></p>
   <div id="splitGrid" class="split-grid"></div>
- </section>
-
- <div class="result" id="result">
-  <div class="url" id="url"></div>
-  <button id="copyBtn" type="button">複製圖片網址</button>
- </div>
+  <footer class="split-footer">
+   <p class="status" id="splitStatus" role="status"></p>
+   <button id="resetSplitBtn" type="button" hidden>重新拆圖</button>
+   <nav class="split-pager" id="splitPager" aria-label="拆分結果分頁" hidden>
+    <button id="splitPrev" type="button">上一頁</button>
+    <span id="splitPageNumber" aria-live="polite"></span>
+    <button id="splitNext" type="button">下一頁</button>
+   </nav>
+  </footer>
+ </dialog>
 </main>
 
 <script>
@@ -547,6 +620,7 @@ import{removeBackground,preload}from'https://cdn.jsdelivr.net/npm/@imgly/backgro
 const $=id=>document.getElementById(id);
 const canvas=$('editCanvas'),ctx=canvas.getContext('2d',{alpha:true});
 const editBox=$('editBox'),stage=$('canvasStage'),selectionRect=$('selectionRect');
+const splitResults=$('splitResults'),splitGrid=$('splitGrid'),splitStatus=$('splitStatus');
 
 const CUT_MODEL='small',HISTORY_MAX=5;
 const VISIBLE_ALPHA=10;
@@ -554,6 +628,7 @@ const VISIBLE_ALPHA=10;
 const editScale=()=>canvas.width/600;
 
 let splitPieces=[],splitPreviewActive=false,splitUploading=false,splitPreviewError='';
+let splitPage=0,splitColumns=1,splitRows=1;
 let replaceTarget=null;
 let originalDataUrl='',finalDataUrl='',originalSource=null,removedSource=null,originalWork=null;
 let panning=false,panStart=null;
@@ -651,10 +726,23 @@ $('autoCutBtn').onclick=autoCut;
 $('splitBtn').onclick=splitCurrent;
 $('uploadAllSplitBtn').onclick=()=>uploadSplitPieces(splitPieces);
 $('mergeSplitBtn').onclick=mergeSplitPieces;
+$('closeSplitBtn').onclick=()=>splitResults.close();
+$('resetSplitBtn').onclick=()=>{
+ splitPage=0;
+ refreshSplitPreview(false);
+ splitStatus.textContent='';
+};
+$('splitPrev').onclick=()=>{splitPage--;renderSplitPage()};
+$('splitNext').onclick=()=>{splitPage++;renderSplitPage()};
+splitResults.addEventListener('cancel',e=>{if(splitUploading)e.preventDefault()});
+new ResizeObserver(()=>{
+ if(splitResults.open)fitSplitGrid();
+}).observe(splitGrid);
 $('uploadCutBtn').onclick=()=>{if(finalDataUrl&&!previewUpdating()&&!splitUploading)upload(finalDataUrl)};
 $('uploadOriginalBtn').onclick=()=>upload(originalDataUrl);
 $('resetBtn').onclick=resetAll;
-$('copyBtn').onclick=()=>copyUrl($('url').textContent);
+$('copyBtn').onclick=()=>copyUrl($('url').value);
+$('url').onclick=e=>e.currentTarget.select();
 $('outputRedBtn').onclick=()=>setOutputColor('red');
 $('outputBlueBtn').onclick=()=>setOutputColor('blue');
 $('outputSmallBtn').onclick=()=>setOutputColor('small');
@@ -739,15 +827,14 @@ function applyZoom(center=false){
  canvas.style.left=Math.round((sw-dw)/2)+'px';
  canvas.style.top=Math.round((sh-dh)/2)+'px';
 
+ if(center){
+  editBox.scrollLeft=Math.max(0,(sw-bw)/2);
+  editBox.scrollTop=Math.max(0,(sh-bh)/2);
+ }
  renderMoveSelection();
  $('zoomResetBtn').textContent=Math.round(zoomLevel*100)+'%';
  $('zoomOutBtn').disabled=zoomLevel<=.5;
  $('zoomInBtn').disabled=zoomLevel>=3;
-
- if(center)requestAnimationFrame(()=>{
-  editBox.scrollLeft=Math.max(0,(sw-bw)/2);
-  editBox.scrollTop=Math.max(0,(sh-bh)/2);
- });
 }
 
 /* 深灰底 */
@@ -794,7 +881,7 @@ if(window.jiwuTools?.authenticated)loadHistoryImage();
 
 /* 載入 */
 async function handleFile(f,target=null){
- if(splitUploading)return;
+ if(splitResults.open||splitUploading)return;
  if(!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
  if(!f||!f.type.startsWith('image/'))return $('status').textContent='❌ 請選擇圖片檔';
  resetAll();
@@ -1362,12 +1449,12 @@ function scheduleFinalUpdate(delay=60){
  },delay);
 }
 
-function updateFinal({preserveMerges=true}={}){
+function updateFinal(){
  clearTimeout(finalTimer);finalTimer=0;
  if(!originalWork)return;
  $('splitBtn').disabled=false;
  renderFinalPreview();
- if(splitPreviewActive)refreshSplitPreview(preserveMerges);
+ if(splitPreviewActive)refreshSplitPreview();
 }
 
 function renderFinalPreview(){
@@ -1422,16 +1509,17 @@ function make600Image(source){
 /* Split uses only the edit canvas alpha, never the grey preview background. */
 function clearSplitPieces(){
  splitPreviewActive=false;splitPreviewError='';splitPieces=[];
- $('splitGrid').replaceChildren();$('splitResults').hidden=true;
+ splitPage=0;splitStatus.textContent='';
+ splitGrid.replaceChildren();splitResults.close();
 }
 function splitCurrent(){
- if(!originalWork||autoBusy||splitUploading||drawing)return;
+ if(!originalWork||autoBusy||splitUploading||drawing||splitResults.open)return;
  cancelMove();
  splitPreviewActive=true;
- updateFinal({preserveMerges:false});
- if(splitPreviewError)$('status').textContent='❌ '+splitPreviewError;
- else $('status').textContent=splitPieces.length?'✔ 已拆成 '+splitPieces.length+' 張，大小沿用紅／藍／小／中設定':'找不到可拆分的商品';
- $('splitResults').scrollIntoView({behavior:'smooth',block:'nearest'});
+ splitStatus.textContent='';
+ splitResults.showModal();
+ updateFinal();
+ fitSplitGrid();
 }
 
 function collectSplitPieces(){
@@ -1521,7 +1609,7 @@ function restoreSplitMerges(pieces){
  }
  return [...new Set(pieces.map(piece=>mergedByMember.get(piece)||piece))];
 }
-function refreshSplitPreview(preserveMerges){
+function refreshSplitPreview(preserveMerges=true){
  try{
   const collected=collectSplitPieces();
   const pieces=preserveMerges?restoreSplitMerges(collected):collected;
@@ -1547,8 +1635,7 @@ function splitOutputKey(){return outputColor+':'+outputCentered}
 function splitUploadUrl(piece){return piece.uploads?.[splitOutputKey()]||''}
 function renderSplitPieces(){
  if(!splitPreviewActive)return;
- const fragment=document.createDocumentFragment();
- $('splitResults').hidden=false;
+ for(const piece of splitPieces)piece.previewData=make600Image(piece.source);
  $('splitEmpty').hidden=splitPieces.length>0;
  $('splitEmpty').textContent=splitPieces.length?'':splitPreviewError||'目前沒有可拆分的商品';
  $('splitTitle').textContent='拆分結果 · '+splitPieces.length+' 張';
@@ -1556,14 +1643,41 @@ function renderSplitPieces(){
  $('uploadAllSplitBtn').disabled=splitUploading||!splitPieces.length||allUploaded;
  $('uploadAllSplitBtn').textContent=allUploaded?'全部已上傳':'全部上傳';
  $('mergeSplitBtn').disabled=splitUploading||splitPieces.length<2;
- splitPieces.forEach((piece,i)=>{
-  const data=make600Image(piece.source),card=document.createElement('div');card.className='split-card';
-  piece.previewData=data;
+ $('resetSplitBtn').hidden=!splitPieces.some(piece=>piece.memberKeys);
+ renderSplitPage();
+}
+function fitSplitGrid(){
+ const columns=Math.max(1,Math.floor((splitGrid.clientWidth+8)/158));
+ const rows=Math.max(1,Math.floor((splitGrid.clientHeight+8)/172));
+ if(columns===splitColumns&&rows===splitRows)return;
+ const firstIndex=splitPage*splitColumns*splitRows;
+ splitColumns=columns;splitRows=rows;
+ splitPage=Math.floor(firstIndex/(columns*rows));
+ renderSplitPage();
+}
+function renderSplitPage(){
+ const pageSize=splitColumns*splitRows;
+ const pageCount=Math.max(1,Math.ceil(splitPieces.length/pageSize));
+ splitPage=Math.max(0,Math.min(splitPage,pageCount-1));
+ const firstIndex=splitPage*pageSize;
+ const pieces=splitPieces.slice(firstIndex,firstIndex+pageSize);
+ const columns=Math.min(splitColumns,Math.max(1,pieces.length));
+ splitGrid.style.setProperty('--split-columns',columns);
+ splitGrid.style.setProperty('--split-rows',Math.max(1,Math.ceil(pieces.length/columns)));
+ $('splitPager').hidden=pageCount===1;
+ $('splitPageNumber').textContent=(splitPage+1)+' / '+pageCount;
+ $('splitPrev').disabled=splitUploading||splitPage===0;
+ $('splitNext').disabled=splitUploading||splitPage+1===pageCount;
+ const fragment=document.createDocumentFragment();
+ pieces.forEach((piece,pageIndex)=>{
+  const i=firstIndex+pageIndex;
+  const card=document.createElement('div');card.className='split-card';card.dataset.index=i;
   const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=i;check.setAttribute('aria-label','勾選第 '+(i+1)+' 張');
-  check.checked=!!piece.checked;
+  check.checked=!!piece.checked;check.disabled=splitUploading;
   check.onchange=()=>{piece.checked=check.checked};
   label.append(check,document.createTextNode('第 '+(i+1)+' 張'));
-  const img=document.createElement('img');img.src=data;img.alt='拆分第 '+(i+1)+' 張';
+  const preview=document.createElement('div');preview.className='split-image';
+  const img=document.createElement('img');img.src=piece.previewData;img.alt='拆分第 '+(i+1)+' 張';preview.append(img);
   const actions=document.createElement('div');actions.className='split-actions';
   const url=splitUploadUrl(piece);
   const copy=document.createElement('button');copy.type='button';copy.className='split-copy';copy.textContent='複製';
@@ -1572,7 +1686,7 @@ function renderSplitPieces(){
   copy.title=url?'複製圖片網址':'上傳後可複製圖片網址';
   copy.onclick=async()=>{
    if(!url||previewUpdating()||splitUploading||!splitPieces.includes(piece)||splitUploadUrl(piece)!==url)return;
-   if(await copyUrl(url)){
+   if(await copyUrl(url,splitStatus)){
     copy.textContent='已複製';
     setTimeout(()=>{copy.textContent='複製'},1200);
    }
@@ -1582,12 +1696,12 @@ function renderSplitPieces(){
   button.onclick=()=>uploadSplitPieces([piece]);
   if(url){
    const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='圖片網址';
-   link.onclick=e=>{if(previewUpdating()||!splitPieces.includes(piece))e.preventDefault()};
+   link.onclick=e=>{if(splitUploading||previewUpdating()||!splitPieces.includes(piece))e.preventDefault()};
    actions.append(link);
   }
-  actions.append(copy,button);card.append(label,img,actions);fragment.append(card);
+  actions.append(copy,button);card.append(label,preview,actions);fragment.append(card);
  });
- $('splitGrid').replaceChildren(fragment);
+ splitGrid.replaceChildren(fragment);
 }
 async function uploadSplitPieces(pieces){
  if(splitUploading||previewUpdating()||!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
@@ -1596,15 +1710,15 @@ async function uploadSplitPieces(pieces){
   .map(piece=>({piece,data:piece.previewData,index:splitPieces.indexOf(piece)}));
  if(!pending.length)return;
  splitUploading=true;
- const controls=[...document.querySelectorAll('.workspace button,.workspace input,#uploadAllSplitBtn,#mergeSplitBtn,.split-card button,.split-card input')];
+ const controls=[...document.querySelectorAll('.workspace button,.workspace input,.split-results button,.split-results input')];
  const states=controls.map(el=>el.disabled),oldPointer=editBox.style.pointerEvents;
  controls.forEach(el=>el.disabled=true);editBox.style.pointerEvents='none';
  let success=0,failed=0;
  try{
   for(let n=0;n<pending.length;n++){
-   const item=pending[n],button=$('splitGrid').children[item.index]?.querySelector('.split-upload');
+   const item=pending[n],button=splitGrid.querySelector(`[data-index="${item.index}"] .split-upload`);
    $('uploadAllSplitBtn').textContent='上傳中 '+(n+1)+'／'+pending.length;
-   $('status').textContent='正在上傳 '+(n+1)+'／'+pending.length+'（第 '+(item.index+1)+' 張）';
+   splitStatus.textContent='正在上傳 '+(n+1)+'／'+pending.length+'（第 '+(item.index+1)+' 張）';
    if(button)button.textContent='上傳中…';
    try{
     const result=await window.jiwuTools.request('/upload',{dataUrl:item.data});
@@ -1621,17 +1735,17 @@ async function uploadSplitPieces(pieces){
   splitUploading=false;controls.forEach((el,i)=>el.disabled=states[i]);editBox.style.pointerEvents=oldPointer;
   renderSplitPieces();
   const remaining=pending.length-success;
-  $('status').textContent=remaining?'已上傳 '+success+' 張，尚有 '+remaining+' 張未完成；可再按「全部上傳」重試':'✔ 上傳完成，共 '+success+' 張';
+  splitStatus.textContent=remaining?'已上傳 '+success+' 張，尚有 '+remaining+' 張未完成；可再按「全部上傳」重試':'✔ 上傳完成，共 '+success+' 張';
+  if(!window.jiwuTools.authenticated)splitResults.close();
  }
 }
 function mergeSplitPieces(){
  if(splitUploading||previewUpdating())return;
- const selected=[...$('splitGrid').querySelectorAll('input:checked')].map(e=>Number(e.value));
- if(selected.length<2){$('status').textContent='請勾選至少兩張圖片再合併';return}
- const pieces=selected.map(i=>splitPieces[i]);
+ const pieces=splitPieces.filter(piece=>piece.checked);
+ if(pieces.length<2){splitStatus.textContent='請勾選至少兩張圖片再合併';return}
  const merged=combineSplitPieces(pieces);
- splitPieces=splitPieces.flatMap((p,i)=>i===selected[0]?[merged]:selected.includes(i)?[]:[p]);
- renderSplitPieces();$('status').textContent='✔ 已合併勾選圖片';
+ splitPieces=splitPieces.flatMap(piece=>piece===pieces[0]?[merged]:piece.checked?[]:[piece]);
+ renderSplitPieces();splitStatus.textContent='✔ 已合併勾選圖片';
 }
 function combineSplitPieces(pieces){
  const x=Math.min(...pieces.map(p=>p.x)),y=Math.min(...pieces.map(p=>p.y));
@@ -1683,35 +1797,37 @@ function canvasToBlob(c,type,quality){
 
 
 async function upload(dataUrl){
- if(!dataUrl)return;
-
- if(!window.jiwuTools?.authenticated)return;
+ if(!dataUrl||!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
+ const target=replaceTarget,version=loadVersion;
  $('status').textContent='上傳中…';
- $('result').style.display='none';
+ $('result').hidden=true;
 
  try{
-  const r=await window.jiwuTools.request('/upload',{dataUrl,...(replaceTarget?{path:replaceTarget.path,sha:replaceTarget.sha}:{})});
+  const r=await window.jiwuTools.request('/upload',{dataUrl,...(target?{path:target.path,sha:target.sha}:{})});
+  if(version!==loadVersion)return;
 
-  if(replaceTarget){
-   const updated={path:replaceTarget.path,sha:r.sha,name:replaceTarget.name,at:Date.now()};
+  if(target){
+   const updated={path:target.path,sha:r.sha,name:target.name,at:Date.now()};
    try{localStorage.setItem('jiwu_image_updated',JSON.stringify(updated));}catch{}
    sessionStorage.setItem('jiwu_image_return_updated',JSON.stringify(updated));
    location.replace('./history.html?updated=1');
    return;
   }
-  $('url').textContent=r.url;
-  $('result').style.display='block';
-  $('result').scrollIntoView({block:'nearest'});
+  if(!r.url)throw Error('上傳未回傳圖片網址');
+  $('url').value=r.url;
+  $('url').scrollLeft=0;
+  $('result').hidden=false;
+  selectPreview('Edit');
 
   try{
    await navigator.clipboard.writeText(r.url);
-   $('status').textContent=replaceTarget?'✔ 已覆蓋原圖，原網址已複製':'✔ 上傳完成，網址已複製';
+   if(version===loadVersion)$('status').textContent='✔ 上傳完成，網址已複製';
   }catch{
-   $('status').textContent=replaceTarget?'✔ 已覆蓋原圖':'✔ 上傳完成';
+   if(version===loadVersion)$('status').textContent='✔ 上傳完成';
   }
 
  }catch(e){
-  $('status').textContent='❌ '+e.message;
+  if(version===loadVersion)$('status').textContent='❌ '+e.message;
  }
 }
 
@@ -1763,19 +1879,20 @@ function resetAll(){
 
  $('zoomResetBtn').textContent='100%';
  $('brushCursor').style.display='none';
- $('result').style.display='none';
+ $('result').hidden=true;
+ $('url').value='';
  $('status').textContent='';
 }
 
 /* 複製 */
-async function copyUrl(url){
+async function copyUrl(url,status=$('status')){
  if(!url)return false;
  try{
   await navigator.clipboard.writeText(url);
-  $('status').textContent='✔ 網址已複製';
+  status.textContent='✔ 網址已複製';
   return true;
  }catch{
-  $('status').textContent='❌ 無法複製，可手動複製圖片網址';
+  status.textContent='❌ 無法複製，可手動複製圖片網址';
   return false;
  }
 }
