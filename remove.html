@@ -9,25 +9,21 @@
 <link rel="stylesheet" href="./shared.css?v=20261024-2"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261208-remove-milk-tea-workspace">
+<meta name="jiwu-release" content="20261208-remove-jiwu-colors">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
 .remove-page{
- --ink:#3e2a21;
- --muted:#6e5848;
- --line:#e3d3c1;
- --paper:#f7f1e8;
- --surface:#fffcf7;
- --control:#f2e7da;
- --accent:#795338;
- --accent-deep:#5d3c28;
- --accent-soft:#efdeca;
- --accent-line:#9c765a;
- --checker-light:#fbf6ed;
- --checker-dark:#eee2d3;
+ --ink:#333;
+ --muted:#5d4a3a;
+ --line:#d4d0c9;
+ --surface:#fff;
+ --control:#e7d4c0;
+ --accent:#dac7b7;
+ --accent-ink:#5d4a3a;
+ --accent-soft:#f9f6f0;
  color:var(--ink);
- background:var(--paper);
+ background:#f4f5f9;
  margin:0;
  padding:0!important;
  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif;
@@ -60,15 +56,13 @@
  color:var(--muted);
  font-size:14px;
 }
-.remove-page .tool-header nav a[aria-current]{background:var(--accent-soft);color:var(--accent)}
+.remove-page .tool-header nav a[aria-current]{background:var(--accent);color:var(--accent-ink)}
 .remove-page .tool-header #logout{color:var(--ink);border:1px solid var(--line)}
 .remove-page .desktop-label{display:inline}
 .remove-page .mobile-label{display:none}
-.remove-page :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.remove-page .tool-login,html.tools-restoring body.remove-page::after{background:var(--paper);color:var(--ink)}
-.remove-page .tool-login form,.remove-page .tool-login input{background:var(--surface);color:var(--ink)}
-.remove-page .tool-login input{border-color:var(--accent-line)}
-.remove-page .tool-login button{background:var(--accent);color:var(--surface);border-color:transparent}
+.remove-page :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.remove-page .tool-login input{border-color:var(--accent-ink)}
+.remove-page .tool-login button{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .remove-page .tool-login #reuseAdmin{background:var(--control);color:var(--ink)}
 .remove-page .box{padding:12px clamp(12px,2vw,28px) 16px;margin:0 auto}
 .workspace,.panel,.editor-canvas,.preview-frame{min-width:0}
@@ -86,7 +80,7 @@
  min-width:0;
  min-height:44px;
  padding:8px 11px;
- border:1px dashed var(--accent-line);
+ border:1px dashed var(--accent-ink);
  border-radius:8px;
  background:var(--surface);
  font-size:16px;
@@ -121,11 +115,11 @@
 button:disabled{opacity:.52;cursor:not-allowed}
 .workspace button:hover:not(:disabled),.split-results button:hover:not(:disabled),.result button:hover:not(:disabled){filter:brightness(.96)}
 .workspace button:active:not(:disabled){filter:brightness(.9)}
-.workspace button.active{color:var(--accent-deep);background:var(--accent-soft);border-color:var(--accent-line)}
-.workspace button.primary{color:var(--surface);background:var(--accent)}
+.workspace button.active{color:var(--accent-ink);background:var(--accent);border-color:var(--accent-ink)}
+.workspace button.primary{color:var(--accent-ink);background:var(--accent)}
 .workspace .import-bar button{min-height:44px}
 .workspace .drop{padding-inline:16px}
-.workspace .drop.drag{background:var(--accent-deep);outline:2px dashed var(--accent);outline-offset:2px}
+.workspace .drop.drag{background:var(--control);outline:2px dashed var(--accent-ink);outline-offset:2px}
 .preview{
  display:grid;
  grid-template-columns:minmax(0,1fr) clamp(230px,23vw,340px);
@@ -169,8 +163,8 @@ button:disabled{opacity:.52;cursor:not-allowed}
  overflow:hidden;
  border:1px solid var(--line);
  border-radius:10px;
- background-color:var(--checker-light);
- background-image:conic-gradient(var(--checker-dark) 0 25%,transparent 0 50%,var(--checker-dark) 0 75%,transparent 0);
+ background-color:#f9faff;
+ background-image:conic-gradient(#e7eaf4 0 25%,transparent 0 50%,#e7eaf4 0 75%,transparent 0);
  background-size:24px 24px;
 }
 .imgbox.dark-check{background:#4a4a4a}
@@ -199,7 +193,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  height:100%;
  overflow:auto;
  scrollbar-width:thin;
- scrollbar-color:var(--accent-line) var(--control);
+ scrollbar-color:var(--accent-ink) var(--accent-soft);
  overscroll-behavior:contain;
 }
 #editBox:has(#canvasStage:not([hidden])){touch-action:none}
@@ -234,7 +228,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 }
 .tool-label{color:var(--muted);font-size:13px;white-space:nowrap}
 #brushValue{min-width:3ch;font-size:13px;font-variant-numeric:tabular-nums}
-.tools input{accent-color:var(--accent)}
+.tools input{accent-color:var(--accent-ink)}
 .tools input[type=range]{width:clamp(68px,13vw,160px);margin:0}
 .tools input[type=number]{
  width:56px;
@@ -253,7 +247,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .output-tools .output-red.active{color:#8c283b;background:#fde5ea;border-color:#e5acb7}
 .output-tools .output-blue.active{color:#164d91;background:#e4efff;border-color:#a9c6ef}
 .panel > button{width:100%}
-#selectionRect{position:fixed;display:none;border:2px dashed var(--accent);background:#79533822;pointer-events:none;z-index:99}
+#selectionRect{position:fixed;display:none;border:2px dashed var(--accent-ink);background:#5d4a3a22;pointer-events:none;z-index:99}
 #brushCursor{position:fixed;display:none;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #111;pointer-events:none;transform:translate(-50%,-50%);z-index:99}
 .mobile-tabs{display:none}
 .split-results,.result{
@@ -304,7 +298,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
  #pasteTarget:empty::before{font-size:12px}
  .status{grid-column:1/-1;min-height:18px;margin:0 3px}
  .mobile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .mobile-tabs button{background:var(--control)}
+ .mobile-tabs button{background:var(--accent-soft)}
  .workspace button,.split-results button,.result button,.split-card a{min-height:44px}
  .preview{display:block;min-height:0}
  .preview .panel{display:none;padding:8px;gap:8px}
