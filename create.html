@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>圖片製作｜JIWU</title>
-<meta name="jiwu-release" content="20261208-image-create">
+<meta name="jiwu-release" content="20261209-image-create-background-300dpi">
 <!-- JIWU_FAILOVER:BEGIN -->
 <script id="jiwu-failover-config">window.JIWU_FAILOVER_CONFIG={"primaryOrigin":"https://jiwu-mac-relay.jiwusales.workers.dev","backupOrigin":"https://jiwu-api.eu1.netbird.services","preferredRoute":"primary"};</script>
 <script id="jiwu-failover-transport" src="jiwu-transport.js?v=20261107-image-tools-netbird-1"></script>
@@ -104,6 +104,8 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
 .panel-heading{margin-bottom:6px}
 .panel-heading h2,.text-panel h2{margin:0;font-size:16px}
 .panel-heading button{font-size:13px;min-height:34px}
+.layer-additions{display:flex;align-items:center;gap:2px}
+.layer-additions button{padding-inline:7px}
 .layer-list{display:flex;flex-direction:column;gap:3px}
 .layer-list button{
  min-height:42px;justify-content:flex-start;text-align:left;padding:5px 3px;gap:10px;
@@ -217,7 +219,7 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
    </div>
    <div class="canvas-footer">
     <span id="previewStatus" role="status"></span>
-    <output id="canvasSizeReadout">1080 × 400 px</output>
+    <output id="canvasSizeReadout">1080 × 400 px · 300 DPI</output>
    </div>
    <div class="upload-result" id="uploadResult" hidden>
     <a id="createdUrl" target="_blank" rel="noopener"></a>
@@ -229,13 +231,22 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
    <section class="layer-panel" aria-labelledby="layerTitle">
     <header class="panel-heading">
      <h2 id="layerTitle">圖層</h2>
-     <button id="addTextBtn" type="button">＋ 新增文字</button>
+     <div class="layer-additions" role="group" aria-label="新增圖層">
+      <button id="addTextBtn" type="button">＋文字</button>
+      <button id="addBackgroundBtn" type="button">＋底色</button>
+     </div>
     </header>
     <div class="layer-list" id="layerList"></div>
     <div class="layer-actions" aria-label="圖層操作">
      <button id="forwardLayer" type="button" disabled>前移</button>
      <button id="backLayer" type="button" disabled>後移</button>
      <button id="removeLayer" type="button" disabled>移除</button>
+    </div>
+   </section>
+   <section class="text-panel" id="backgroundSettings" hidden>
+    <h2>底色設定</h2>
+    <div class="text-fields">
+     <label class="field font-field">顏色<input id="backgroundFill" type="color" value="#ffffff"></label>
     </div>
    </section>
    <section class="text-panel" id="textSettings" hidden>
@@ -264,6 +275,6 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
   </aside>
  </div>
 </main>
-<script type="module" src="./image-create.js?v=20261208-create-1"></script>
+<script type="module" src="./image-create.js?v=20261209-background-300dpi-1"></script>
 </body>
 </html>

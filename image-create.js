@@ -1,4 +1,5 @@
-import {drawCollage, findCollageLayer, layerBounds, layoutCollageImages} from './collage-render.js';
+import {drawCollage, findCollageLayer, layerBounds, layoutCollageImages} from './collage-render.js?v=20261209-background-1';
+import {withPngResolution} from './png-resolution.js?v=20261209-300dpi-1';
 
 const $ = id => document.getElementById(id);
 const canvas = $('previewCanvas');
@@ -12,12 +13,13 @@ const textFields = {
  textFill: 'fill', textStroke: 'stroke', textStrokeWidth: 'strokeWidth'
 };
 const mutations = [
- 'addImagesBtn', 'createImages', 'canvasEmpty', 'addTextBtn', 'applySize',
+ 'addImagesBtn', 'createImages', 'canvasEmpty', 'addTextBtn', 'addBackgroundBtn', 'backgroundFill', 'applySize',
  'canvasWidth', 'canvasHeight', 'imageWidth', ...Object.keys(textFields)
 ];
 const maxSide = 4096;
 const maxUploadBytes = 10 * 1024 * 1024;
 const layers = [];
+let background = null;
 let selected = null;
 let drag = null;
 let busy = false;
@@ -60,20 +62,20 @@ function renderControls() {
  for (const button of $('layerList').children) button.disabled = disabled;
  $('forwardLayer').disabled = disabled || selectedIndex < 0 || selectedIndex === layers.length - 1;
  $('backLayer').disabled = disabled || selectedIndex <= 0;
- $('removeLayer').disabled = disabled || selectedIndex < 0;
+ $('removeLayer').disabled = disabled || !selected;
  $('arrangeBtn').disabled = disabled || !layers.some(layer => layer.kind === 'image');
  $('cutAllBtn').disabled = disabled || !layers.some(layer => layer.kind === 'image' && !layer.cut);
  $('cutImage').disabled = disabled || !imageSelected || selected.cut;
  $('restoreImage').disabled = disabled || !imageSelected || !selected.cut;
- $('uploadPreviewBtn').disabled = disabled || !layers.some(layer => layer.kind === 'image' || layer.text.trim());
- $('canvasEmpty').hidden = layers.length > 0;
+ $('uploadPreviewBtn').disabled = disabled || !(background || layers.some(layer => layer.kind === 'image' || layer.text.trim()));
+ $('canvasEmpty').hidden = Boolean(background) || layers.length > 0;
  updateUploadResult();
 }
 
 function redraw() {
- drawCollage(context, layers);
- outline.hidden = !selected;
- if (!selected) return;
+ drawCollage(context, layers, background?.fill);
+ outline.hidden = !selected || selected.kind === 'background';
+ if (outline.hidden) return;
  const bounds = layerBounds(context, selected);
  Object.assign(outline.style, {
   left: 100 * bounds.x / canvas.width + '%',
@@ -84,7 +86,9 @@ function redraw() {
 }
 
 function renderLayers() {
- $('layerList').replaceChildren(...layers.slice().reverse().map(layer => {
+ const visibleLayers = layers.slice().reverse();
+ if (background) visibleLayers.push(background);
+ $('layerList').replaceChildren(...visibleLayers.map(layer => {
   const button = document.createElement('button');
   const icon = document.createElement('span');
   const label = document.createElement('span');
@@ -93,6 +97,7 @@ function renderLayers() {
   icon.className = 'layer-icon';
   icon.setAttribute('aria-hidden', 'true');
   if (layer.kind === 'text') icon.textContent = 'T';
+  else if (layer.kind === 'background') icon.style.backgroundColor = layer.fill;
   else icon.append(Object.assign(new Image(), {src: layer.thumbnail, alt: ''}));
   label.className = 'layer-name';
   label.textContent = layer.kind === 'text' ? layer.text.trim().split('\n')[0] || '文字' : layer.name;
@@ -107,10 +112,13 @@ function selectLayer(layer) {
  selected = layer;
  $('textSettings').hidden = layer?.kind !== 'text';
  $('imageSettings').hidden = layer?.kind !== 'image';
+ $('backgroundSettings').hidden = layer?.kind !== 'background';
  if (layer?.kind === 'text') {
   for (const [id, key] of Object.entries(textFields)) $(id).value = layer[key];
  } else if (layer?.kind === 'image') {
   $('imageWidth').value = Math.max(1, Math.round(layer.width));
+ } else if (layer?.kind === 'background') {
+  $('backgroundFill').value = layer.fill;
  }
  renderLayers();
  renderControls();
@@ -147,7 +155,7 @@ function resizeCanvas(width, height) {
  paper.style.setProperty('--paper-ratio', width / height);
  $('canvasWidth').value = width;
  $('canvasHeight').value = height;
- $('canvasSizeReadout').textContent = width + ' × ' + height + ' px';
+ $('canvasSizeReadout').textContent = width + ' × ' + height + ' px · 300 DPI';
  if (!uploadedUrl) report('');
  selectLayer(selected);
 }
@@ -218,12 +226,37 @@ $('addTextBtn').onclick = () => {
  $('textValue').select();
 };
 
+$('addBackgroundBtn').onclick = () => {
+ if (!canEdit()) return;
+ if (!background) {
+  background = {kind: 'background', name: '底色', fill: '#ffffff'};
+  invalidateUpload();
+ }
+ selectLayer(background);
+ $('backgroundFill').focus();
+};
+$('backgroundFill').oninput = event => {
+ if (!canEdit() || selected !== background || !background) return;
+ const fill = event.currentTarget.value;
+ if (background.fill === fill) return;
+ background.fill = fill;
+ invalidateUpload();
+ renderLayers();
+ redraw();
+};
+
 $('removeLayer').onclick = () => {
  if (!canEdit() || !selected) return;
+ if (selected === background) {
+  background = null;
+  invalidateUpload();
+  selectLayer(layers.at(-1) || null);
+  return;
+ }
  const index = layers.indexOf(selected);
  layers.splice(index, 1);
  invalidateUpload();
- selectLayer(layers[Math.min(index, layers.length - 1)] || null);
+ selectLayer(layers[Math.min(index, layers.length - 1)] || background);
 };
 
 function moveLayer(offset) {
@@ -416,7 +449,7 @@ $('uploadPreviewBtn').onclick = async () => {
  setBusy(true);
  report('上傳圖庫中…');
  try {
-  const blob = await pngBlob(canvas);
+  const blob = await withPngResolution(await pngBlob(canvas));
   if (blob.size > maxUploadBytes) throw Error('PNG 超過圖庫的 10 MB 上限，請縮小畫布尺寸');
   const result = await window.jiwuTools.request('/upload', {dataUrl: await dataUrl(blob)});
   const url = new URL(result.url);
@@ -451,7 +484,7 @@ canvas.onpointerdown = event => {
  if (!canEdit() || event.button !== 0 || !event.isPrimary || drag) return;
  const point = canvasPoint(event);
  const layer = findCollageLayer(context, layers, point.x, point.y);
- selectLayer(layer);
+ selectLayer(layer || background);
  if (!layer) return;
  drag = {id: event.pointerId, dx: layer.x - point.x, dy: layer.y - point.y};
  canvas.setPointerCapture(event.pointerId);

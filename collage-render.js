@@ -61,7 +61,7 @@ function drawText(context,layer) {
  for(const {text,y} of lines)context.fillText(text,layer.x,y);
 }
 
-export function drawCollage(context,layers) {
+export function drawCollage(context,layers,backgroundColor=null) {
  context.save();
  context.resetTransform();
  context.globalAlpha=1;
@@ -69,6 +69,10 @@ export function drawCollage(context,layers) {
  context.imageSmoothingEnabled=true;
  context.imageSmoothingQuality='high';
  context.clearRect(0,0,context.canvas.width,context.canvas.height);
+ if(backgroundColor){
+  context.fillStyle=backgroundColor;
+  context.fillRect(0,0,context.canvas.width,context.canvas.height);
+ }
  for(const layer of layers){
   if(layer.kind==='image'){
    const {x,y,width,height}=layerBounds(context,layer);
