@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>圖片製作｜JIWU</title>
-<meta name="jiwu-release" content="20261209-image-create-canvas-boundary">
+<meta name="jiwu-release" content="20261209-image-create-resize-handles">
 <!-- JIWU_FAILOVER:BEGIN -->
 <script id="jiwu-failover-config">window.JIWU_FAILOVER_CONFIG={"primaryOrigin":"https://jiwu-mac-relay.jiwusales.workers.dev","backupOrigin":"https://jiwu-api.eu1.netbird.services","preferredRoute":"primary"};</script>
 <script id="jiwu-failover-transport" src="jiwu-transport.js?v=20261107-image-tools-netbird-1"></script>
@@ -94,6 +94,17 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
 }
 #canvasEmpty:active{background:var(--accent);color:var(--accent-ink)}
 .layer-outline{position:absolute;border:1px dashed var(--accent-ink);pointer-events:none}
+.resize-handle{
+ position:absolute;z-index:1;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:0;
+ transform:translate(-50%,-50%);background:transparent;pointer-events:auto;touch-action:none;user-select:none;
+}
+.resize-handle::after{content:"";width:11px;height:11px;background:var(--surface);border:2px solid var(--accent-ink)}
+.resize-handle:active:not(:disabled){background:transparent}
+.resize-handle:focus-visible::after{box-shadow:0 0 0 3px var(--accent)}
+.resize-handle[data-resize-corner=nw]{left:0;top:0;cursor:nwse-resize}
+.resize-handle[data-resize-corner=ne]{left:100%;top:0;cursor:nesw-resize}
+.resize-handle[data-resize-corner=sw]{left:0;top:100%;cursor:nesw-resize}
+.resize-handle[data-resize-corner=se]{left:100%;top:100%;cursor:nwse-resize}
 .canvas-footer{min-height:27px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
 .canvas-footer output{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 #previewStatus{min-width:0;overflow-wrap:anywhere}
@@ -213,7 +224,12 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
     <div class="stage-frame">
      <div class="paper" id="paper" style="--paper-ratio:2.7">
       <canvas id="previewCanvas" width="1080" height="400" tabindex="0" aria-label="圖片製作畫布"></canvas>
-      <div class="layer-outline" id="layerOutline" aria-hidden="true" hidden></div>
+      <div class="layer-outline" id="layerOutline" role="group" aria-label="圖片縮放" hidden>
+       <button type="button" class="resize-handle" data-resize-corner="nw" aria-label="從左上角等比縮放圖片" title="拖曳等比縮放" hidden></button>
+       <button type="button" class="resize-handle" data-resize-corner="ne" aria-label="從右上角等比縮放圖片" title="拖曳等比縮放" hidden></button>
+       <button type="button" class="resize-handle" data-resize-corner="sw" aria-label="從左下角等比縮放圖片" title="拖曳等比縮放" hidden></button>
+       <button type="button" class="resize-handle" data-resize-corner="se" aria-label="從右下角等比縮放圖片" title="拖曳等比縮放" hidden></button>
+      </div>
       <button class="primary" id="canvasEmpty" type="button">選擇圖片</button>
      </div>
     </div>
@@ -276,6 +292,6 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
   </aside>
  </div>
 </main>
-<script type="module" src="./image-create.js?v=20261209-background-300dpi-1"></script>
+<script type="module" src="./image-create.js?v=20261209-resize-handles-1"></script>
 </body>
 </html>

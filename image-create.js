@@ -6,6 +6,7 @@ const canvas = $('previewCanvas');
 const context = canvas.getContext('2d');
 const paper = $('paper');
 const outline = $('layerOutline');
+const resizeHandles = [...outline.querySelectorAll('[data-resize-corner]')];
 const status = $('previewStatus');
 const sizeButtons = [...document.querySelectorAll('[data-preset]')];
 const textFields = {
@@ -60,6 +61,10 @@ function renderControls() {
  for (const id of mutations) $(id).disabled = disabled;
  for (const button of sizeButtons) button.disabled = disabled;
  for (const button of $('layerList').children) button.disabled = disabled;
+ for (const handle of resizeHandles) {
+  handle.hidden = disabled || !imageSelected;
+  handle.disabled = disabled || !imageSelected;
+ }
  $('forwardLayer').disabled = disabled || selectedIndex < 0 || selectedIndex === layers.length - 1;
  $('backLayer').disabled = disabled || selectedIndex <= 0;
  $('removeLayer').disabled = disabled || !selected;
@@ -486,23 +491,63 @@ canvas.onpointerdown = event => {
  const layer = findCollageLayer(context, layers, point.x, point.y);
  selectLayer(layer || background);
  if (!layer) return;
- drag = {id: event.pointerId, dx: layer.x - point.x, dy: layer.y - point.y};
+ drag = {
+  id: event.pointerId, type: 'move', layer, dx: layer.x - point.x, dy: layer.y - point.y,
+  minX: Math.min(0, layer.x), maxX: Math.max(canvas.width, layer.x),
+  minY: Math.min(0, layer.y), maxY: Math.max(canvas.height, layer.y)
+ };
  canvas.setPointerCapture(event.pointerId);
 };
-canvas.onpointermove = event => {
- if (!drag || event.pointerId !== drag.id || !selected) return;
+function continueDrag(event) {
+ if (!drag || event.pointerId !== drag.id || selected !== drag.layer || !canEdit()) return;
  const point = canvasPoint(event);
- const x = Math.max(0, Math.min(canvas.width, point.x + drag.dx));
- const y = Math.max(0, Math.min(canvas.height, point.y + drag.dy));
+ if (drag.type === 'resize') {
+  const dx = point.x - drag.start.x, dy = point.y - drag.start.y;
+  // Project the pointer movement onto the original diagonal to keep the aspect ratio.
+  const width = Math.max(1, Math.min(maxSide, drag.width +
+   (drag.sx * dx + drag.sy * dy / drag.aspect) / (1 + 1 / drag.aspect ** 2)));
+  if (width === selected.width) return;
+  selected.width = width;
+  selected.x = drag.anchor.x + drag.sx * width / 2;
+  selected.y = drag.anchor.y + drag.sy * width / drag.aspect / 2;
+  $('imageWidth').value = Math.max(1, Math.round(width));
+  invalidateUpload();
+  redraw();
+  return;
+ }
+ const x = Math.max(drag.minX, Math.min(drag.maxX, point.x + drag.dx));
+ const y = Math.max(drag.minY, Math.min(drag.maxY, point.y + drag.dy));
  if (x === selected.x && y === selected.y) return;
  selected.x = x;
  selected.y = y;
  invalidateUpload();
  redraw();
-};
-canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = event => {
+}
+function finishDrag(event) {
  if (drag?.id === event.pointerId) drag = null;
-};
+}
+canvas.onpointermove = continueDrag;
+canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = finishDrag;
+
+for (const handle of resizeHandles) {
+ handle.onpointerdown = event => {
+  if (!canEdit() || selected?.kind !== 'image' || event.button !== 0 || !event.isPrimary || drag) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const bounds = layerBounds(context, selected);
+  const corner = handle.dataset.resizeCorner;
+  const sx = corner.endsWith('e') ? 1 : -1;
+  const sy = corner.startsWith('s') ? 1 : -1;
+  drag = {
+   id: event.pointerId, type: 'resize', layer: selected, start: canvasPoint(event),
+   width: bounds.width, aspect: bounds.width / bounds.height, sx, sy,
+   anchor: {x: selected.x - sx * bounds.width / 2, y: selected.y - sy * bounds.height / 2}
+  };
+  handle.setPointerCapture(event.pointerId);
+ };
+ handle.onpointermove = continueDrag;
+ handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = finishDrag;
+}
 
 window.addEventListener('tools-ready', renderControls);
 $('logout').addEventListener('click', renderControls);
