@@ -31,6 +31,29 @@ function canEdit() {
  return window.jiwuTools?.authenticated && !busy;
 }
 
+function layerMovementLimits(layer) {
+ if (layer.kind !== 'image') return {
+  minX: Math.min(0, layer.x), maxX: Math.max(canvas.width, layer.x),
+  minY: Math.min(0, layer.y), maxY: Math.max(canvas.height, layer.y)
+ };
+ const bounds = layerBounds(context, layer);
+ const rect = canvas.getBoundingClientRect();
+ const grabX = Math.min(bounds.width, canvas.width, 64 * canvas.width / (rect.width || canvas.width));
+ const grabY = Math.min(bounds.height, canvas.height, 64 * canvas.height / (rect.height || canvas.height));
+ return {
+  minX: layer.x - bounds.x - bounds.width + grabX,
+  maxX: layer.x - bounds.x + canvas.width - grabX,
+  minY: layer.y - bounds.y - bounds.height + grabY,
+  maxY: layer.y - bounds.y + canvas.height - grabY
+ };
+}
+
+function keepLayerReachable(layer) {
+ const limits = layerMovementLimits(layer);
+ layer.x = Math.max(limits.minX, Math.min(limits.maxX, layer.x));
+ layer.y = Math.max(limits.minY, Math.min(limits.maxY, layer.y));
+}
+
 function report(message) {
  status.textContent = message;
 }
@@ -79,9 +102,25 @@ function renderControls() {
 
 function redraw() {
  drawCollage(context, layers, background?.fill);
+ outline.classList.toggle('image-outline', selected?.kind === 'image');
  outline.hidden = !selected || selected.kind === 'background';
  if (outline.hidden) return;
- const bounds = layerBounds(context, selected);
+ let bounds = layerBounds(context, selected);
+ if (selected.kind === 'image') {
+  const rect = canvas.getBoundingClientRect();
+  const insetX = Math.min(canvas.width / 4, 14 * canvas.width / (rect.width || canvas.width));
+  const insetY = Math.min(canvas.height / 4, 14 * canvas.height / (rect.height || canvas.height));
+  const controlSpan = (start, end, extent, inset, cssExtent) => {
+   const first = Math.max(inset, Math.min(extent - inset, start));
+   const last = Math.max(first, Math.min(extent - inset, end));
+   const size = Math.min(extent - 2 * inset, Math.max(last - first, 64 * extent / (cssExtent || extent)));
+   const position = Math.max(inset, Math.min(extent - inset - size, (first + last - size) / 2));
+   return {position, size};
+  };
+  const horizontal = controlSpan(bounds.x, bounds.x + bounds.width, canvas.width, insetX, rect.width);
+  const vertical = controlSpan(bounds.y, bounds.y + bounds.height, canvas.height, insetY, rect.height);
+  bounds = {x: horizontal.position, y: vertical.position, width: horizontal.size, height: vertical.size};
+ }
  Object.assign(outline.style, {
   left: 100 * bounds.x / canvas.width + '%',
   top: 100 * bounds.y / canvas.height + '%',
@@ -158,6 +197,9 @@ function resizeCanvas(width, height) {
  canvas.width = width;
  canvas.height = height;
  paper.style.setProperty('--paper-ratio', width / height);
+ for (const layer of layers) {
+  if (layer.kind === 'image') keepLayerReachable(layer);
+ }
  $('canvasWidth').value = width;
  $('canvasHeight').value = height;
  $('canvasSizeReadout').textContent = width + ' × ' + height + ' px · 300 DPI';
@@ -210,6 +252,7 @@ $('imageWidth').oninput = event => {
  const value = event.currentTarget.valueAsNumber;
  if (!Number.isInteger(value) || value < 1 || value > maxSide || selected.width === value) return;
  selected.width = value;
+ keepLayerReachable(selected);
  invalidateUpload();
  redraw();
 };
@@ -485,19 +528,21 @@ function canvasPoint(event) {
  };
 }
 
-canvas.onpointerdown = event => {
+function startLayerMove(event) {
  if (!canEdit() || event.button !== 0 || !event.isPrimary || drag) return;
  const point = canvasPoint(event);
- const layer = findCollageLayer(context, layers, point.x, point.y);
+ const layer = findCollageLayer(context, layers, point.x, point.y) ||
+  (event.currentTarget === outline && selected?.kind === 'image' ? selected : null);
  selectLayer(layer || background);
  if (!layer) return;
+ const limits = layerMovementLimits(layer);
  drag = {
   id: event.pointerId, type: 'move', layer, dx: layer.x - point.x, dy: layer.y - point.y,
-  minX: Math.min(0, layer.x), maxX: Math.max(canvas.width, layer.x),
-  minY: Math.min(0, layer.y), maxY: Math.max(canvas.height, layer.y)
+  minX: Math.min(limits.minX, layer.x), maxX: Math.max(limits.maxX, layer.x),
+  minY: Math.min(limits.minY, layer.y), maxY: Math.max(limits.maxY, layer.y)
  };
- canvas.setPointerCapture(event.pointerId);
-};
+ event.currentTarget.setPointerCapture(event.pointerId);
+}
 function continueDrag(event) {
  if (!drag || event.pointerId !== drag.id || selected !== drag.layer || !canEdit()) return;
  const point = canvasPoint(event);
@@ -510,6 +555,7 @@ function continueDrag(event) {
   selected.width = width;
   selected.x = drag.anchor.x + drag.sx * width / 2;
   selected.y = drag.anchor.y + drag.sy * width / drag.aspect / 2;
+  keepLayerReachable(selected);
   $('imageWidth').value = Math.max(1, Math.round(width));
   invalidateUpload();
   redraw();
@@ -526,8 +572,11 @@ function continueDrag(event) {
 function finishDrag(event) {
  if (drag?.id === event.pointerId) drag = null;
 }
-canvas.onpointermove = continueDrag;
-canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = finishDrag;
+for (const surface of [canvas, outline]) {
+ surface.onpointerdown = startLayerMove;
+ surface.onpointermove = continueDrag;
+ surface.onpointerup = surface.onpointercancel = surface.onlostpointercapture = finishDrag;
+}
 
 for (const handle of resizeHandles) {
  handle.onpointerdown = event => {
@@ -549,6 +598,7 @@ for (const handle of resizeHandles) {
  handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = finishDrag;
 }
 
+new ResizeObserver(redraw).observe(canvas);
 window.addEventListener('tools-ready', renderControls);
 $('logout').addEventListener('click', renderControls);
 selectLayer(null);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>圖片製作｜JIWU</title>
-<meta name="jiwu-release" content="20261209-image-create-eight-handles">
+<meta name="jiwu-release" content="20261209-image-create-overflow-controls">
 <!-- JIWU_FAILOVER:BEGIN -->
 <script id="jiwu-failover-config">window.JIWU_FAILOVER_CONFIG={"primaryOrigin":"https://jiwu-mac-relay.jiwusales.workers.dev","backupOrigin":"https://jiwu-api.eu1.netbird.services","preferredRoute":"primary"};</script>
 <script id="jiwu-failover-transport" src="jiwu-transport.js?v=20261107-image-tools-netbird-1"></script>
@@ -94,6 +94,8 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
 }
 #canvasEmpty:active{background:var(--accent);color:var(--accent-ink)}
 .layer-outline{position:absolute;border:1px dashed var(--accent-ink);pointer-events:none}
+.layer-outline.image-outline{pointer-events:auto;touch-action:none;cursor:grab}
+.layer-outline.image-outline:active{cursor:grabbing}
 .resize-handle{
  position:absolute;z-index:1;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:0;
  transform:translate(-50%,-50%);background:transparent;pointer-events:auto;touch-action:none;user-select:none;
@@ -300,6 +302,6 @@ main{padding:12px clamp(12px,2vw,28px) 16px}
   </aside>
  </div>
 </main>
-<script type="module" src="./image-create.js?v=20261209-resize-handles-2"></script>
+<script type="module" src="./image-create.js?v=20261209-overflow-controls-1"></script>
 </body>
 </html>
