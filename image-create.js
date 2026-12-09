@@ -503,9 +503,9 @@ function continueDrag(event) {
  const point = canvasPoint(event);
  if (drag.type === 'resize') {
   const dx = point.x - drag.start.x, dy = point.y - drag.start.y;
-  // Project the pointer movement onto the original diagonal to keep the aspect ratio.
+  // Project onto the dragged edge or diagonal while keeping the image aspect ratio.
   const width = Math.max(1, Math.min(maxSide, drag.width +
-   (drag.sx * dx + drag.sy * dy / drag.aspect) / (1 + 1 / drag.aspect ** 2)));
+   (drag.sx * dx + drag.sy * dy / drag.aspect) / (drag.sx ** 2 + drag.sy ** 2 / drag.aspect ** 2)));
   if (width === selected.width) return;
   selected.width = width;
   selected.x = drag.anchor.x + drag.sx * width / 2;
@@ -535,9 +535,9 @@ for (const handle of resizeHandles) {
   event.preventDefault();
   event.stopPropagation();
   const bounds = layerBounds(context, selected);
-  const corner = handle.dataset.resizeCorner;
-  const sx = corner.endsWith('e') ? 1 : -1;
-  const sy = corner.startsWith('s') ? 1 : -1;
+  const position = handle.dataset.resizeCorner;
+  const sx = position.includes('e') ? 1 : position.includes('w') ? -1 : 0;
+  const sy = position.includes('s') ? 1 : position.includes('n') ? -1 : 0;
   drag = {
    id: event.pointerId, type: 'resize', layer: selected, start: canvasPoint(event),
    width: bounds.width, aspect: bounds.width / bounds.height, sx, sy,
