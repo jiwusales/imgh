@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./shared.css?v=20261208-create-1"><script src="./shared.js?v=20261024-2" defer></script>
 <meta charset="UTF-8">
 <title>圖片去背｜JIWU</title>
-<meta name="jiwu-release" content="20261209-remove-toolbar-state">
+<meta name="jiwu-release" content="20261210-launch-image-bridge">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}
@@ -619,6 +619,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 <script type="module">
 
 import{removeBackground,preload}from'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+import{createImageEditBridge}from'./image-edit-bridge.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('editCanvas'),ctx=canvas.getContext('2d',{alpha:true});
@@ -889,7 +890,7 @@ async function handleFile(f,target=null){
  if(!f||!f.type.startsWith('image/'))return $('status').textContent='❌ 請選擇圖片檔';
  resetAll();
  replaceTarget=target;
- $('uploadCutBtn').textContent=target?'覆蓋原圖（去背結果）':'上傳去背圖';
+ $('uploadCutBtn').textContent=target?'覆蓋原圖（去背結果）':imageEditBridge.active?'上傳並回填商品圖片':'上傳去背圖';
  $('uploadOriginalBtn').hidden=!!target;
  const version=loadVersion;
  $('resetBtn').disabled=false;
@@ -1822,6 +1823,13 @@ async function upload(dataUrl){
   $('result').hidden=false;
   selectPreview('Edit');
 
+  if(imageEditBridge.active){
+   $('status').textContent='✔ 已上傳，圖片網址可複製';
+   imageEditBridge.publish(r.url);
+   // Clipboard permission must never hold up the product editor or overwrite its acknowledgement.
+   try{navigator.clipboard.writeText(r.url).catch(()=>{});}catch{}
+   return;
+  }
   try{
    await navigator.clipboard.writeText(r.url);
    if(version===loadVersion)$('status').textContent='✔ 上傳完成，網址已複製';
@@ -1918,6 +1926,18 @@ function loadImage(src){
   img.src=src;
  });
 }
+
+const imageEditBridge=createImageEditBridge({
+ async onSource({dataUrl}){
+  if(!window.jiwuTools?.authenticated)throw Error('請先登入吉物工具箱');
+  const blob=await (await fetch(dataUrl)).blob();
+  await handleFile(blob);
+  if(!originalSource)throw Error('商品圖片載入失敗，請回後台重新點選去背');
+  $('status').textContent='已載入商品圖片，完成後按「上傳並回填商品圖片」';
+ },
+ onError(message){$('status').textContent='❌ '+message;},
+ onApplied(url){if($('url').value===url)$('status').textContent='✔ 已回填商品圖片，請回後台按「確定」儲存';}
+});
 
 new ResizeObserver(()=>{
  requestAnimationFrame(()=>{
