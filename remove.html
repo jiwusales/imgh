@@ -488,7 +488,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
       <button id="zoomInBtn" type="button" aria-label="放大畫布" disabled>＋</button>
       <button id="bgCheckBtn" type="button" aria-pressed="false" disabled>深灰底</button>
       <button id="splitBtn" type="button" aria-label="拆成單張" title="拆成單張" disabled>拆圖</button>
-      <button id="clearSelectionBtn" type="button" disabled>取消選取</button>
+      <button id="clearSelectionBtn" type="button" disabled aria-keyshortcuts="Escape" title="取消選取（Esc）">取消選取</button>
      </div>
     </header>
     <div class="editor-canvas">
@@ -511,13 +511,13 @@ button:disabled{opacity:.52;cursor:not-allowed}
       <button id="eraseBtn" class="active" type="button" aria-label="擦除" title="擦除" aria-pressed="true" disabled>⊖</button>
       <button id="restoreBtn" type="button" aria-label="補回" title="補回" aria-pressed="false" disabled>⊕</button>
       <button id="shapeMoveBtn" type="button" aria-label="移動" title="移動選取內容" aria-pressed="false" disabled>⿴</button>
-      <button id="undoBtn" type="button" aria-label="復原" title="復原" disabled>⬅&#xfe0e;</button>
+      <button id="undoBtn" type="button" aria-label="復原" disabled aria-keyshortcuts="Meta+Z" title="復原（⌘ Z）">⬅&#xfe0e;</button>
       <button id="resetCutBtn" type="button" aria-label="重設" title="重設修補" disabled>↻</button>
      </div>
      <div class="mode-tools" role="group" aria-label="修補方式">
-      <button id="shapeCircleBtn" class="active" type="button" aria-pressed="true" disabled>筆刷</button>
-      <button id="shapeBoxBtn" type="button" aria-pressed="false" disabled>選取</button>
-      <button id="shapeWandBtn" type="button" aria-pressed="false" disabled>魔術棒</button>
+      <button id="shapeCircleBtn" class="active" type="button" aria-pressed="true" disabled aria-keyshortcuts="B" title="筆刷（B）">筆刷</button>
+      <button id="shapeBoxBtn" type="button" aria-pressed="false" disabled aria-keyshortcuts="V" title="選取（V）">選取</button>
+      <button id="shapeWandBtn" type="button" aria-pressed="false" disabled aria-keyshortcuts="W" title="魔術棒（W）">魔術棒</button>
      </div>
      <div class="tool-settings" role="group" aria-label="修補參數">
       <div class="slider-control" id="brushControls">
@@ -1241,8 +1241,22 @@ function resizeOriginalWork(w,h){
  c.getContext('2d').drawImage(originalWork,0,0);originalWork=c;
 }
 editBox.addEventListener('scroll',()=>{if(shapeMode==='move'||shapeMode==='brushMove')renderMoveSelection()});
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&(shapeMode==='move'||shapeMode==='brushMove')){cancelMove();$('status').textContent='已取消選取'}
+function cutoutShortcut(event){
+ if(event.defaultPrevented||event.isComposing||event.repeat||event.altKey||event.shiftKey)return '';
+ const editing=node=>node?.isContentEditable||!!node?.closest?.('input,textarea,select,[role="textbox"]');
+ if(editing(event.target)||editing(document.activeElement))return '';
+ const key=String(event.key||'').toLowerCase();
+ if(event.metaKey||event.ctrlKey)return event.metaKey&&!event.ctrlKey&&key==='z'?'undoBtn':'';
+ return {b:'shapeCircleBtn',v:'shapeBoxBtn',w:'shapeWandBtn',escape:'clearSelectionBtn'}[key]||'';
+}
+document.addEventListener('keydown',event=>{
+ const id=cutoutShortcut(event);
+ if(!id)return;
+ const button=$(id);
+ if(!button||button.disabled||!button.getClientRects().length)return;
+ event.preventDefault();
+ button.click();
+ if(id==='clearSelectionBtn')$('status').textContent='已取消選取';
 });
 window.addEventListener('resize',()=>requestAnimationFrame(renderMoveSelection));
 
