@@ -1029,7 +1029,8 @@ editBox.addEventListener('pointerleave',()=>{
 editBox.addEventListener('pointerdown',e=>{
  if(!originalWork||autoBusy||splitUploading||!e.isPrimary||e.button!==0)return;
  const rect=canvas.getBoundingClientRect();
- if(!panning&&(e.clientX<rect.left||e.clientX>=rect.right||e.clientY<rect.top||e.clientY>=rect.bottom))return;
+ const repairGesture=shapeMode==='circle'||shapeMode==='box';
+ if(!panning&&!repairGesture&&(e.clientX<rect.left||e.clientX>=rect.right||e.clientY<rect.top||e.clientY>=rect.bottom))return;
  e.preventDefault();
  if(panning){panStart={x:e.clientX,y:e.clientY,left:editBox.scrollLeft,top:editBox.scrollTop};editBox.setPointerCapture?.(e.pointerId);return}
  if(finalTimer)updateFinal();
@@ -1045,7 +1046,7 @@ editBox.addEventListener('pointerdown',e=>{
 
  saveHistory();
  drawing=true;
- startPoint=currentPoint=getPoint(e);
+ startPoint=currentPoint=getPoint(e,false);
 
  if(shapeMode==='circle'){
   lastPoint=startPoint;
@@ -1065,10 +1066,11 @@ editBox.addEventListener('pointermove',e=>{
  if(shapeMode==='move'||shapeMode==='brushMove'){updateMove(e);return}
 
  e.preventDefault();
- const events=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ const coalesced=e.getCoalescedEvents?.();
+ const events=coalesced?.length?coalesced:[e];
 
  for(const ev of events){
-  currentPoint=getPoint(ev);
+  currentPoint=getPoint(ev,false);
 
   if(shapeMode==='circle'){
    drawBetween(lastPoint,currentPoint);
@@ -1088,7 +1090,8 @@ function finishStroke(e){
  if(!drawing)return;
  if(shapeMode==='move'||shapeMode==='brushMove'){finishMove(e);return}
  drawing=false;
- if(e)currentPoint=getPoint(e);
+ if(e&&e.type!=='pointercancel')currentPoint=getPoint(e,false);
+ if(shapeMode==='circle'&&lastPoint&&currentPoint&&(lastPoint.x!==currentPoint.x||lastPoint.y!==currentPoint.y))drawBetween(lastPoint,currentPoint);
 
  if(shapeMode==='box'){
   hideSelection();
@@ -1244,10 +1247,11 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>requestAnimationFrame(renderMoveSelection));
 
 /* Canvas座標 */
-function getPoint(e){
+function getPoint(e,clip=true){
  const r=canvas.getBoundingClientRect();
  let x=(e.clientX-r.left)*canvas.width/r.width;
  let y=(e.clientY-r.top)*canvas.height/r.height;
+ if(!clip)return {x,y};
  return{
   x:Math.max(0,Math.min(canvas.width,x)),
   y:Math.max(0,Math.min(canvas.height,y))
@@ -1324,7 +1328,9 @@ function stamp(p){
 
 /* 方形選取 */
 function applyBoxSelect(p1,p2){
- const {x,y,w,h}=selectionBounds(p1,p2);
+ // Show the gesture across the whole editor; only apply its overlap with the bitmap.
+ const clip=p=>({x:Math.max(0,Math.min(canvas.width,p.x)),y:Math.max(0,Math.min(canvas.height,p.y))});
+ const {x,y,w,h}=selectionBounds(clip(p1),clip(p2));
  if(w<=0||h<=0)return;
  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
  const c=mask.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,w,h);
