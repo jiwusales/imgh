@@ -619,7 +619,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 <script type="module">
 
 import{removeBackground,preload}from'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
-import{createImageEditBridge}from'./image-edit-bridge.js';
+import{createImageEditBridge}from'./image-edit-bridge.js?v=20261211-background-cutout';
 
 const $=id=>document.getElementById(id);
 const canvas=$('editCanvas'),ctx=canvas.getContext('2d',{alpha:true});
@@ -886,7 +886,7 @@ if(window.jiwuTools?.authenticated)loadHistoryImage();
 /* 載入 */
 async function handleFile(f,target=null){
  if(splitResults.open||splitUploading)return;
- if(!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
+ if(!window.jiwuTools?.authenticated||(!imageEditBridge.active&&window.jiwuTools.busy))return;
  if(!f||!f.type.startsWith('image/'))return $('status').textContent='❌ 請選擇圖片檔';
  resetAll();
  replaceTarget=target;
@@ -1806,8 +1806,33 @@ function canvasToBlob(c,type,quality){
 /* 上傳 */
 
 
+let backgroundCutoutTail=Promise.resolve(),cutoutHandoffVersion=-1,backgroundCutoutCount=0;
 async function upload(dataUrl){
- if(!dataUrl||!window.jiwuTools?.authenticated||window.jiwuTools.busy)return;
+ if(!dataUrl||!window.jiwuTools?.authenticated)return;
+ if(imageEditBridge.active&&!replaceTarget){
+  const version=loadVersion;
+  if(cutoutHandoffVersion===version)return;
+  cutoutHandoffVersion=version;
+  const ticket=await imageEditBridge.backgroundTicket();
+  if(ticket){
+   backgroundCutoutCount++;
+   if(version===loadVersion)$('status').textContent='已排入背景上傳，可回後台處理下一張。';
+   backgroundCutoutTail=backgroundCutoutTail.then(async()=>{
+    try{
+     const result=await window.jiwuTools.request('/upload',{dataUrl});
+     if(!result.url)throw Error('上傳未回傳圖片網址');
+     ticket.complete(result.url);
+    }catch(error){ticket.fail(error?.message);}
+    finally{backgroundCutoutCount--;}
+   });
+   return;
+  }
+  cutoutHandoffVersion=-1;
+  if(version!==loadVersion)return;
+  if(backgroundCutoutCount)await backgroundCutoutTail;
+  if(version!==loadVersion)return;
+ }
+ if(window.jiwuTools.busy)return;
  const target=replaceTarget,version=loadVersion;
  $('status').textContent='上傳中…';
  $('result').hidden=true;
