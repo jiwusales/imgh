@@ -15,13 +15,13 @@ export function isProductEditorOrigin(value){
 
 export function createImageEditBridge({onSource,onError,onApplied},root=window){
  const params=new URLSearchParams(root.location.search);
- const requestId=params.get('request')||'',parentOrigin=params.get('parentOrigin')||'';
+ let requestId=params.get('request')||'',parentOrigin=params.get('parentOrigin')||'';
  const opener=root.opener;
  const active=params.get('edit')==='launch'&&/^[A-Za-z0-9_-]{16,128}$/.test(requestId)&&isProductEditorOrigin(parentOrigin)&&!!opener;
- let sourceLoading=false,sourceLoaded=false,resultUrl='';
- function post(type,extra={}){
+ let sourceLoading=false,sourceLoaded=false,resultUrl='',pendingUpload=null;
+ function post(type,extra={},id=requestId){
   if(!active)return false;
-  try{if(opener.closed)return false;opener.postMessage({type,requestId,...extra},parentOrigin);return true;}catch{return false;}
+  try{if(opener.closed)return false;opener.postMessage({type,requestId:id,...extra},parentOrigin);return true;}catch{return false;}
  }
  function sourceError(message){onError(message);post('jiwu-image-edit-error',{message});}
  function ready(){
@@ -32,6 +32,15 @@ export function createImageEditBridge({onSource,onError,onApplied},root=window){
   if(!active||event.origin!==parentOrigin||event.source!==opener)return;
   const data=event.data;
   if(!data||typeof data!=='object'||data.requestId!==requestId)return;
+  if(data.type==='jiwu-image-edit-switch'){
+   if(sourceLoading||pendingUpload||typeof data.nextRequestId!=='string'||!/^[A-Za-z0-9_-]{16,128}$/.test(data.nextRequestId))return;
+   requestId=data.nextRequestId;sourceLoaded=false;resultUrl='';
+   ready();return;
+  }
+  if(data.type==='jiwu-image-edit-upload-start-ack'){
+   if(pendingUpload){const resolve=pendingUpload;pendingUpload=null;resolve(data.accepted===true);}
+   return;
+  }
   if(data.type==='jiwu-image-edit-ack'){
    if(resultUrl&&data.url===resultUrl)onApplied(resultUrl);
    return;
@@ -54,6 +63,19 @@ export function createImageEditBridge({onSource,onError,onApplied},root=window){
  ready();
  return Object.freeze({
   active,
+  async backgroundTicket(){
+   if(!active||!sourceLoaded||pendingUpload)return null;
+   const id=requestId;
+   const accepted=await new Promise(resolve=>{
+    const timeout=setTimeout(()=>{pendingUpload=null;resolve(false);},2500);
+    pendingUpload=ok=>{clearTimeout(timeout);resolve(ok);};
+    if(!post('jiwu-image-edit-upload-start'))pendingUpload(false);
+   });
+   return accepted?Object.freeze({
+    complete(url){return post('jiwu-image-edit-result',{url},id);},
+    fail(message){return post('jiwu-image-edit-error',{message:String(message||'上傳失敗').slice(0,220)},id);}
+   }):null;
+  },
   publish(url){
    if(!active||!sourceLoaded)return false;
    try{const parsed=new URL(url);if(parsed.protocol!=='https:'||parsed.username||parsed.password)return false;}catch{return false;}
